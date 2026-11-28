@@ -14,6 +14,9 @@ export interface AdminMessageItem {
   subject: string;
   message: string;
   eventType?: string;
+  locationType?: 'restaurant' | 'offsite';
+  offsiteLocation?: string;
+  withMobileBar?: boolean;
   eventDate?: string;
   guestsCount?: string;
   company?: string;
@@ -61,6 +64,9 @@ export async function getAdminMessages(): Promise<{
         subject: String(diff.subject || (isPrivateEvent ? 'Cerere Eveniment Privat' : 'Mesaj Contact')),
         message: String(diff.message || ''),
         eventType: isPrivateEvent ? String(diff.eventType || 'Eveniment Privat') : undefined,
+        locationType: isPrivateEvent && diff.locationType === 'offsite' ? 'offsite' : (isPrivateEvent ? 'restaurant' : undefined),
+        offsiteLocation: isPrivateEvent && diff.offsiteLocation ? String(diff.offsiteLocation) : undefined,
+        withMobileBar: isPrivateEvent ? Boolean(diff.withMobileBar) : undefined,
         eventDate: isPrivateEvent ? String(diff.eventDate || '') : undefined,
         guestsCount: isPrivateEvent ? String(diff.guestsCount || '') : undefined,
         company: isPrivateEvent ? String(diff.company || '') : undefined,

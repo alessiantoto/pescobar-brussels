@@ -4,10 +4,19 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowRight,
+  Building2,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
   Mail,
+  MapPin,
   MessageSquare,
   Phone,
+  Sparkles,
+  Truck,
   Users,
+  UtensilsCrossed,
+  Wine,
 } from 'lucide-react';
 import {
   SITE_CONFIG,
@@ -51,6 +60,21 @@ interface PrivateEventsLocaleCopy extends PrivateEventsWizardCopy {
   img1Caption: string;
   img2Badge: string;
   img2Caption: string;
+  mobileBarSection: {
+    kicker: string;
+    title: string;
+    subtitle: string;
+    ctaWizard: string;
+    ctaWhatsapp: string;
+    features: Array<{
+      title: string;
+      description: string;
+    }>;
+    specs: Array<{
+      label: string;
+      value: string;
+    }>;
+  };
 }
 
 const PRIVATE_EVENTS_COPY: Record<Locale, PrivateEventsLocaleCopy> = {
@@ -89,6 +113,52 @@ const PRIVATE_EVENTS_COPY: Record<Locale, PrivateEventsLocaleCopy> = {
     sendEmailCta: 'Envoyer par E-mail',
     sendWhatsappCta: 'Envoyer sur WhatsApp Direct',
     directNote: `Envoi direct à ${SITE_CONFIG.email} ou au ${SITE_CONFIG.phone}.`,
+    locationTypeLabel: 'Format & Lieu de l’événement',
+    locationRestaurantTitle: 'Au Restaurant (Rue Jourdan 18)',
+    locationRestaurantDesc: 'Privatisation partielle ou totale du restaurant et de la terrasse vitrée.',
+    locationOffsiteTitle: 'Catering & Déplacement Pescobar',
+    locationOffsiteDesc: 'L’équipe Pescobar vient dans vos bureaux, votre villa, jardin ou salle privée.',
+    offsiteLocationLabel: 'Ville / Adresse de l’événement (ex. Bruxelles, Waterloo, Uccle...)',
+    offsiteLocationPlaceholder: 'Ex : Bruxelles, Waterloo, Uccle, Wavre, Anvers...',
+    mobileBarTitle: 'Include Bar Mobil Pescobar (Bar à Huîtres & Cocktails)',
+    mobileBarDesc: 'Huîtres fraîches ouvertes en direct sur glace, Prosecco / Champagne & cocktails signature.',
+    mobileBarBadge: 'Live Oyster & Cocktail Bar',
+    mobileBarSection: {
+      kicker: 'EXPÉRIENCE MOBILE HAUT DE GAMME',
+      title: 'Bar Mobil Pescobar — Huîtres en Direct, Bulles & Cocktails',
+      subtitle:
+        'Un bar mobile complet de fruits de mer équipé d’un maître écailler pour l’ouverture d’huîtres en direct, service de prosecco, champagnes et cocktails signature, ainsi que plateaux de fruits de mer froids et chauds. Idéal pour vos soirées d’entreprise, garden parties privées, mariages et réceptions VIP partout en Belgique.',
+      ctaWizard: 'Demander un devis avec Bar Mobil',
+      ctaWhatsapp: 'WhatsApp Bar Mobil',
+      features: [
+        {
+          title: 'Écailler en direct & Huîtres fraîches',
+          description:
+            'Huîtres Fine de Claire, Gillardeau et Royales ouvertes minute sur lit de glace pilée avec vinaigre échalote et citrons frais.',
+        },
+        {
+          title: 'Prosecco, Champagne & Cocktails',
+          description:
+            'Comptoir bar avec coupes de Prosecco DOCG frais, champagnes de prestige, Gin Tonic signature et spritz rafraîchissants.',
+        },
+        {
+          title: 'Plateaux froids & chauds sur mesure',
+          description:
+            'Crevettes géantes, homards frais, poulpe fondant à la galicienne et bouchées croustillantes panko pour régaler vos invités.',
+        },
+        {
+          title: 'Autonomie totale partout en Belgique',
+          description:
+            'Comptoir bar illuminé, verres élégants, glace et matériel autonome : nous nous déplaçons à Bruxelles, Waterloo, Uccle, Anvers ou chez vous.',
+        },
+      ],
+      specs: [
+        { label: 'Capacité', value: '20 à 300+ invités' },
+        { label: 'Zone couverte', value: 'Toute la Belgique' },
+        { label: 'Installation', value: 'Autonome en 1 heure' },
+        { label: 'Équipe', value: 'Écailler & Mixologue dédiés' },
+      ],
+    },
   },
   nl: {
     heroTitle: 'Privé-evenementen & zakenlunches',
@@ -125,6 +195,52 @@ const PRIVATE_EVENTS_COPY: Record<Locale, PrivateEventsLocaleCopy> = {
     sendEmailCta: 'Versturen via E-mail',
     sendWhatsappCta: 'Versturen via WhatsApp Direct',
     directNote: `Rechtstreeks naar ${SITE_CONFIG.email} of ${SITE_CONFIG.phone}.`,
+    locationTypeLabel: 'Formule & Locatie van het evenement',
+    locationRestaurantTitle: 'In het Restaurant (Rue Jourdan 18)',
+    locationRestaurantDesc: 'Gedeeltelijke of volledige privatisering van het restaurant en glazen terras.',
+    locationOffsiteTitle: 'Catering & Wij komen naar u toe',
+    locationOffsiteDesc: 'Het Pescobar-team komt naar uw kantoor, villa, tuin of privéfeestzaal.',
+    offsiteLocationLabel: 'Stad / Locatie evenement (bijv. Brussel, Waterloo, Ukkel...)',
+    offsiteLocationPlaceholder: 'Bijv. Brussel, Waterloo, Ukkel, Waver, Antwerpen...',
+    mobileBarTitle: 'Include Bar Mobil Pescobar (Oesterbar & Cocktails)',
+    mobileBarDesc: 'Verse oesters ter plaatse geopend, gekoelde Prosecco / Champagne & signature cocktails.',
+    mobileBarBadge: 'Live Oyster & Cocktail Bar',
+    mobileBarSection: {
+      kicker: 'PREMIUM MOBIELE CATERING',
+      title: 'Pescobar Mobiele Bar — Live Oesters, Bubbels & Cocktails',
+      subtitle:
+        'Een complete mobiele zeevruchtenbar met live oestersteker, gekoelde prosecco, champagne en signature cocktails, gecombineerd met royale koude en warme zeevruchtenschotels. Ideaal voor bedrijfsevenementen, privétuinfeesten, huwelijken en VIP-recepties in heel België.',
+      ctaWizard: 'Offerte met Mobiele Bar aanvragen',
+      ctaWhatsapp: 'WhatsApp Mobiele Bar',
+      features: [
+        {
+          title: 'Live oestersteker ter plaatse',
+          description:
+            'Fine de Claire, Gillardeau en Royal oesters à la minute geopend op gemalen ijs met sjalotvinaigrette en verse citroen.',
+        },
+        {
+          title: 'Prosecco, Champagne & Cocktails',
+          description:
+            'Volledig barstation met gekoelde Prosecco, Franse champagne, signature gin & tonic en verfrissende mocktails.',
+        },
+        {
+          title: 'Koude & warme schotels op maat',
+          description:
+            'Grote gamba’s, verse kreeft, zachte octopus en knapperige panko fingerfood bereid volgens Pescobar-standaarden.',
+        },
+        {
+          title: 'Volledig autonoom in heel België',
+          description:
+            'Verlichte bar, kwaliteitsglazen, ijs en autonoom materiaal: we reizen naar Brussel, Waterloo, Ukkel, Antwerpen of uw privédomein.',
+        },
+      ],
+      specs: [
+        { label: 'Capaciteit', value: '20 tot 300+ gasten' },
+        { label: 'Werkgebied', value: 'Heel België' },
+        { label: 'Opbouw', value: 'Autonoom binnen 1 uur' },
+        { label: 'Team', value: 'Oestersteker & Barmannen' },
+      ],
+    },
   },
   en: {
     heroTitle: 'Private events & corporate dining',
@@ -161,6 +277,52 @@ const PRIVATE_EVENTS_COPY: Record<Locale, PrivateEventsLocaleCopy> = {
     sendEmailCta: 'Send via E-mail',
     sendWhatsappCta: 'Send via WhatsApp Direct',
     directNote: `Sent directly to ${SITE_CONFIG.email} or ${SITE_CONFIG.phone}.`,
+    locationTypeLabel: 'Event Format & Location',
+    locationRestaurantTitle: 'At the Restaurant (Rue Jourdan 18)',
+    locationRestaurantDesc: 'Partial or full buyout of our restaurant and glass-enclosed terrace.',
+    locationOffsiteTitle: 'Catering & We Come to You',
+    locationOffsiteDesc: 'The Pescobar team travels to your office, private villa, garden, or venue.',
+    offsiteLocationLabel: 'City / Event Location (e.g. Brussels, Waterloo, Uccle...)',
+    offsiteLocationPlaceholder: 'E.g. Brussels, Waterloo, Uccle, Wavre, Antwerp...',
+    mobileBarTitle: 'Include Bar Mobil Pescobar (Oyster & Cocktail Bar)',
+    mobileBarDesc: 'Freshly shucked oysters on-site, Prosecco / Champagne & signature cocktails.',
+    mobileBarBadge: 'Live Oyster & Cocktail Bar',
+    mobileBarSection: {
+      kicker: 'PREMIUM MOBILE CATERING',
+      title: 'Pescobar Mobile Bar — Live Oyster Shucking, Bubbles & Cocktails',
+      subtitle:
+        'A fully equipped mobile seafood bar featuring live oyster shucking on crushed ice, chilled prosecco, champagne, signature cocktails, and cold/hot seafood platters. Perfect for corporate events, private garden parties, weddings, and VIP celebrations anywhere in Belgium.',
+      ctaWizard: 'Request Mobile Bar Proposal',
+      ctaWhatsapp: 'WhatsApp Mobile Bar',
+      features: [
+        {
+          title: 'Master Shucker & Fresh Oysters',
+          description:
+            'Fine de Claire, Gillardeau, and Royal oysters freshly shucked on-demand over crushed ice with mignonette and lemon wedges.',
+        },
+        {
+          title: 'Prosecco, Champagne & Cocktails',
+          description:
+            'Full cocktail bar station featuring chilled Prosecco DOCG, boutique champagnes, signature gin & tonics, and spritzes.',
+        },
+        {
+          title: 'Cold & Hot Signature Seafood Platters',
+          description:
+            'Jumbo grilled prawns, fresh lobster bites, tender octopus, and crispy panko finger food prepared to Pescobar standards.',
+        },
+        {
+          title: '100% Autonomous Anywhere in Belgium',
+          description:
+            'Illuminated bar station, glassware, ice, and dedicated crew traveling to Brussels, Waterloo, Uccle, Antwerp, or your private venue.',
+        },
+      ],
+      specs: [
+        { label: 'Capacity', value: '20 to 300+ guests' },
+        { label: 'Coverage', value: 'All of Belgium' },
+        { label: 'Setup Time', value: '1 hour autonomous' },
+        { label: 'Crew', value: 'Dedicated Shucker & Bartenders' },
+      ],
+    },
   },
   ro: {
     heroTitle: 'Evenimente private & mese corporate',
@@ -197,6 +359,52 @@ const PRIVATE_EVENTS_COPY: Record<Locale, PrivateEventsLocaleCopy> = {
     sendEmailCta: 'Trimite prin E-mail',
     sendWhatsappCta: 'Trimite pe WhatsApp Direct',
     directNote: `Trimitere directă la ${SITE_CONFIG.email} sau ${SITE_CONFIG.phone}.`,
+    locationTypeLabel: 'Format & Locație Eveniment',
+    locationRestaurantTitle: 'La Restaurant (Rue Jourdan 18)',
+    locationRestaurantDesc: 'Privatizare parțială sau completă a restaurantului și a terasei vitrate.',
+    locationOffsiteTitle: 'Catering & Ne deplasăm noi',
+    locationOffsiteDesc: 'Echipa Pescobar vine la biroul, vila, grădina sau sala privată a clientului.',
+    offsiteLocationLabel: 'Oraș / Locație eveniment (ex. Bruxelles, Waterloo, Uccle...)',
+    offsiteLocationPlaceholder: 'Ex: Bruxelles, Waterloo, Uccle, Wavre, Anvers...',
+    mobileBarTitle: 'Include Bar Mobil Pescobar (Bar de Stridii & Cocktailuri)',
+    mobileBarDesc: 'Stridii proaspăt deschise pe loc, Prosecco / Șampanie rece & cocktailuri signature.',
+    mobileBarBadge: 'Live Oyster & Cocktail Bar',
+    mobileBarSection: {
+      kicker: 'CATERING MOBIL DE LUX',
+      title: 'Bar Mobil Pescobar — Stridii Deschise pe Loc, Prosecco & Cocktailuri',
+      subtitle:
+        'Bar mobil complet de fructe de mare echipat cu maître écailler pentru deschiderea stridiilor în direct pe pat de gheață, prosecco rece, șampanie și cocktailuri signature, alături de platouri reci și calde cu fructe de mare. Ideal pentru petreceri corporate, garden parties la vilă, nunți și evenimente VIP oriunde în Belgia.',
+      ctaWizard: 'Cere Ofertă cu Bar Mobil',
+      ctaWhatsapp: 'WhatsApp Bar Mobil',
+      features: [
+        {
+          title: 'Stridii proaspăt deschise pe loc (Live Shucking)',
+          description:
+            'Stridii Fine de Claire, Gillardeau și Regale deschise în fața invitaților pe gheață zdrobită, cu sos mignonette și lămâie.',
+        },
+        {
+          title: 'Prosecco, Șampanie & Cocktailuri Bar',
+          description:
+            'Stație de bar cu Prosecco rece, șampanie franțuzească, vinuri Aerosoli, Gin Tonic infuzat și Spritz mediteranean.',
+        },
+        {
+          title: 'Platouri calde & reci cu fructe de mare',
+          description:
+            'Creveți regali, homar proaspăt, caracatiță la grătar și gustări calde crispy panko în stilul inconfundabil Pescobar.',
+        },
+        {
+          title: 'Autonomie 100% oriunde în Belgia',
+          description:
+            'Bar mobil iluminat, pahare de cristal, gheață și echipă dedicată ce se deplasează în Bruxelles, Waterloo, Uccle, Anvers sau reședința ta.',
+        },
+      ],
+      specs: [
+        { label: 'Capacitate', value: '20 – 300+ persoane' },
+        { label: 'Zonă de deplasare', value: 'Toată Belgia' },
+        { label: 'Timp instalare', value: 'Autonom în 1 oră' },
+        { label: 'Personal', value: 'Écailler & Barmani dedicați' },
+      ],
+    },
   },
 };
 
@@ -222,6 +430,10 @@ export default async function PrivateEventsPage({
 
   const whatsappDirectUrl = `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(
     `${SITE_CONFIG.name} — ${dict.nav.privateEvents}`
+  )}`;
+
+  const whatsappMobileBarUrl = `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(
+    `${SITE_CONFIG.name} — ${copy.mobileBarSection.title}`
   )}`;
 
   return (
@@ -292,7 +504,7 @@ export default async function PrivateEventsPage({
       {/* Primary Layout: 8-Col Wizard + 4-Col Key Facts & Visuals Sidebar */}
       <section
         id="private-event-inquiry"
-        className="bg-[#070D17] py-5 sm:py-9"
+        className="bg-[#070D17] py-5 sm:py-9 scroll-mt-20"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
@@ -393,6 +605,148 @@ export default async function PrivateEventsPage({
                 </div>
               </div>
             </aside>
+          </div>
+        </div>
+      </section>
+
+      {/* Dedicated Showcase Section: Bar Mobil Pescobar (Mobile Oyster & Cocktail Bar) */}
+      <section className="relative overflow-hidden border-t border-white/10 bg-[#0C1524] py-12 sm:py-16">
+        <OctopusCornerTentacles position="bottom-right" className="opacity-20" />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="mx-auto max-w-3xl text-center">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C8A96A]/30 bg-[#C8A96A]/10 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#DFC286]">
+              <Sparkles className="h-3 w-3 text-[#C8A96A]" />
+              <span>{copy.mobileBarSection.kicker}</span>
+            </span>
+            <h2 className="mt-3 text-2xl font-black tracking-tight text-white sm:text-4xl">
+              {copy.mobileBarSection.title}
+            </h2>
+            <p className="mt-3 text-xs leading-relaxed text-[#B8C7DC] sm:text-base">
+              {copy.mobileBarSection.subtitle}
+            </p>
+          </div>
+
+          {/* Key Specs Pills */}
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {copy.mobileBarSection.specs.map((spec) => (
+              <div
+                key={spec.label}
+                className="rounded-xl border border-white/10 bg-[#070D17] p-3.5 text-center transition-colors hover:border-[#C8A96A]/40"
+              >
+                <span className="block text-[11px] font-medium text-[#B8C7DC]">
+                  {spec.label}
+                </span>
+                <span className="mt-1 block text-sm font-extrabold text-[#DFC286]">
+                  {spec.value}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          {/* 4 Feature Pillars Grid */}
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {copy.mobileBarSection.features.map((feat, index) => {
+              const icons = [
+                <Sparkles key="f0" className="h-5 w-5 text-[#C8A96A]" />,
+                <Wine key="f1" className="h-5 w-5 text-[#C8A96A]" />,
+                <UtensilsCrossed key="f2" className="h-5 w-5 text-[#C8A96A]" />,
+                <Truck key="f3" className="h-5 w-5 text-[#C8A96A]" />,
+              ];
+              return (
+                <div
+                  key={feat.title}
+                  className="group rounded-2xl border border-white/10 bg-[#070D17] p-5 transition-all hover:border-[#C8A96A]/50 hover:bg-[#070D17]/90"
+                >
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#C8A96A]/15 transition-transform group-hover:scale-105">
+                    {icons[index] ?? <Sparkles className="h-5 w-5 text-[#C8A96A]" />}
+                  </div>
+                  <h3 className="mt-4 text-sm font-bold text-white">
+                    {feat.title}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-[#B8C7DC]">
+                    {feat.description}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* High-res Image Showcase + Action CTAs */}
+          <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
+            {/* Visual Double Card */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-8">
+              <div className="relative h-56 overflow-hidden rounded-2xl border border-white/15 bg-[#070D17] shadow-xl sm:h-64">
+                <Image
+                  src="/images/cocktails-wine.jpg"
+                  alt="Bar Mobil Pescobar — Prosecco, Champagne & Cocktails"
+                  fill
+                  sizes="(max-width: 768px) 100vw, 400px"
+                  className="object-cover transition-transform duration-500 hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#070D17] via-transparent to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-4">
+                  <span className="rounded-md bg-[#C8A96A] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#070D17]">
+                    Cocktails & Bubbles Bar
+                  </span>
+                  <p className="mt-1 text-xs font-bold text-white">
+                    Prosecco DOC, Champagne & Signature Gin Tonics
+                  </p>
+                </div>
+              </div>
+
+              <div className="relative h-56 overflow-hidden rounded-2xl border border-white/15 bg-[#070D17] shadow-xl sm:h-64">
+                <Image
+                  src="/images/catalog/oysters-caviar-taverna-racilor.jpg"
+                  alt="Bar Mobil Pescobar — Stridii proaspăt deschise pe loc & Caviar"
+                  fill
+                  sizes="(max-width: 768px) 100vw, 400px"
+                  className="object-cover transition-transform duration-500 hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#070D17] via-transparent to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-4">
+                  <span className="rounded-md bg-[#C8A96A] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#070D17]">
+                    Live Oyster Shucking
+                  </span>
+                  <p className="mt-1 text-xs font-bold text-white">
+                    Stridii Regale & Fine de Claire deschise la minut
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Quick Action Card */}
+            <div className="flex flex-col justify-between rounded-2xl border border-[#C8A96A]/30 bg-gradient-to-b from-[#070D17] to-[#0A1322] p-6 shadow-xl lg:col-span-4 lg:h-64">
+              <div>
+                <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#C8A96A]">
+                  RÉSERVATION & DEVIS RAPIDE
+                </span>
+                <h3 className="mt-1 text-lg font-black text-white">
+                  {copy.locationOffsiteTitle}
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-[#B8C7DC]">
+                  {copy.locationOffsiteDesc}
+                </p>
+              </div>
+
+              <div className="mt-5 space-y-2.5">
+                <a
+                  href="#private-event-inquiry"
+                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#C8A96A] px-4 text-xs font-bold tracking-wider uppercase text-[#070D17] shadow-md transition-all hover:bg-[#DFC286]"
+                >
+                  <span>{copy.mobileBarSection.ctaWizard}</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </a>
+                <a
+                  href={whatsappMobileBarUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#25D366]/40 bg-[#070D17] px-4 text-xs font-bold tracking-wider uppercase text-[#25D366] transition-colors hover:border-[#25D366] hover:bg-[#25D366]/10"
+                >
+                  <MessageSquare className="h-3.5 w-3.5 text-[#25D366]" />
+                  <span>{copy.mobileBarSection.ctaWhatsapp}</span>
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </section>

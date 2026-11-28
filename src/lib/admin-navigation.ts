@@ -3,6 +3,7 @@ export type AdminNavIconKey =
   | 'reservations'
   | 'dishes'
   | 'customers'
+  | 'emails'
   | 'messages'
   | 'settings';
 
@@ -51,6 +52,12 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         path: '/admin/clients',
         iconKey: 'customers',
         description: 'Bază date clienți & trimitere email în masă',
+      },
+      {
+        name: 'Template-uri Email',
+        path: '/admin/emails',
+        iconKey: 'emails',
+        description: 'Preview mobil, editare emailuri & recenzie Google',
       },
       {
         name: 'Mesaje & Evenimente',

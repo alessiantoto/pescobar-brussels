@@ -254,7 +254,7 @@ export default async function AdminDashboardPage() {
                 Rezervările de azi ({today})
               </h2>
               <p className="text-xs text-slate-500">
-                {activeReservations.length} rezervări confirmate sau în așteptare
+                {activeReservations.length} rezervări active confirmate
               </p>
             </div>
             <Link
@@ -333,6 +333,17 @@ export default async function AdminDashboardPage() {
                   Trimite Reclamă &amp; Email în Masă
                 </span>
                 <span className="text-[11px] text-[#0B192C] font-extrabold">Marketing →</span>
+              </Link>
+
+              <Link
+                href="/admin/emails"
+                className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-900 transition"
+              >
+                <span className="flex items-center gap-2">
+                  <Mail className="w-4 h-4 text-slate-600" />
+                  Template-uri Email &amp; Recenzii Google
+                </span>
+                <span className="text-[11px] text-slate-600 font-semibold">Studio →</span>
               </Link>
 
               <Link

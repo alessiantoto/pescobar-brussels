@@ -33,6 +33,7 @@ const NAV_ICONS: Record<AdminNavIconKey, typeof LayoutDashboard> = {
   reservations: CalendarClock,
   dishes: UtensilsCrossed,
   customers: Users,
+  emails: Mail,
   messages: MessageSquare,
   settings: Settings,
 };

@@ -5,7 +5,9 @@ import Link from 'next/link';
 import {
   ArrowLeft,
   ArrowRight,
+  Building2,
   Calendar,
+  Check,
   CheckCircle2,
   ExternalLink,
   Mail,
@@ -13,8 +15,11 @@ import {
   MessageSquare,
   PenLine,
   Phone,
+  Sparkles,
+  Truck,
   Users,
   UtensilsCrossed,
+  Wine,
 } from 'lucide-react';
 import { SITE_CONFIG, type Locale } from '@/config/site';
 import {
@@ -48,6 +53,16 @@ export interface PrivateEventsWizardCopy {
   sendEmailCta: string;
   sendWhatsappCta: string;
   directNote: string;
+  locationTypeLabel: string;
+  locationRestaurantTitle: string;
+  locationRestaurantDesc: string;
+  locationOffsiteTitle: string;
+  locationOffsiteDesc: string;
+  offsiteLocationLabel: string;
+  offsiteLocationPlaceholder: string;
+  mobileBarTitle: string;
+  mobileBarDesc: string;
+  mobileBarBadge: string;
 }
 
 interface WizardUiCopy {
@@ -80,6 +95,13 @@ interface WizardUiCopy {
   addressDesc: string;
   addressBtn: string;
   mapsBtn: string;
+  locationDisplayLabel: string;
+  restaurantLocationName: string;
+  offsiteLocationPrefix: string;
+  mobileBarSummaryLabel: string;
+  mobileBarSelectedLabel: string;
+  mobileBarNotSelectedLabel: string;
+  offsiteLocationRequiredError: string;
 }
 
 const UI_COPY: Record<Locale, WizardUiCopy> = {
@@ -114,6 +136,13 @@ const UI_COPY: Record<Locale, WizardUiCopy> = {
     addressDesc: 'Rue Jourdan 18, 1060 Saint-Gilles • Ouvert 7j/7 (12:00 – 23:00).',
     addressBtn: 'Adresse & accès',
     mapsBtn: 'Google Maps',
+    locationDisplayLabel: 'Format & Lieu',
+    restaurantLocationName: 'Au Restaurant (Rue Jourdan 18)',
+    offsiteLocationPrefix: 'Catering / Déplacement : ',
+    mobileBarSummaryLabel: 'Bar Mobil Pescobar',
+    mobileBarSelectedLabel: 'Inclus (Huîtres live, Prosecco & Cocktails)',
+    mobileBarNotSelectedLabel: 'Non sélectionné',
+    offsiteLocationRequiredError: 'Veuillez préciser la ville ou l’adresse de l’événement.',
   },
   nl: {
     stepLabels: ['01. Formule & Datum', '02. Gegevens & Wensen', '03. Verzending & Adres'],
@@ -146,6 +175,13 @@ const UI_COPY: Record<Locale, WizardUiCopy> = {
     addressDesc: 'Rue Jourdan 18, 1060 Sint-Gillis • 7/7 geopend (12:00 – 23:00).',
     addressBtn: 'Adres & route',
     mapsBtn: 'Google Maps',
+    locationDisplayLabel: 'Formule & Locatie',
+    restaurantLocationName: 'In het Restaurant (Rue Jourdan 18)',
+    offsiteLocationPrefix: 'Catering / Op verplaatsing: ',
+    mobileBarSummaryLabel: 'Pescobar Mobiele Bar',
+    mobileBarSelectedLabel: 'Inbegrepen (Live oesters, Prosecco & Cocktails)',
+    mobileBarNotSelectedLabel: 'Niet geselecteerd',
+    offsiteLocationRequiredError: 'Gelieve de stad of locatie van het evenement op te geven.',
   },
   en: {
     stepLabels: ['01. Event & Date', '02. Contact & Brief', '03. Send & Location'],
@@ -178,6 +214,13 @@ const UI_COPY: Record<Locale, WizardUiCopy> = {
     addressDesc: 'Rue Jourdan 18, 1060 Saint-Gilles • Open daily 12:00 – 23:00.',
     addressBtn: 'Address & Access',
     mapsBtn: 'Google Maps',
+    locationDisplayLabel: 'Format & Location',
+    restaurantLocationName: 'At the Restaurant (Rue Jourdan 18)',
+    offsiteLocationPrefix: 'Catering & Mobile Service: ',
+    mobileBarSummaryLabel: 'Pescobar Mobile Bar',
+    mobileBarSelectedLabel: 'Included (Live Oyster Bar & Cocktails)',
+    mobileBarNotSelectedLabel: 'Not selected',
+    offsiteLocationRequiredError: 'Please specify the event city or venue address.',
   },
   ro: {
     stepLabels: ['01. Format & Dată', '02. Contact & Detalii', '03. Trimitere & Acces'],
@@ -210,6 +253,13 @@ const UI_COPY: Record<Locale, WizardUiCopy> = {
     addressDesc: 'Rue Jourdan 18, 1060 Saint-Gilles • Deschis zilnic 12:00 – 23:00.',
     addressBtn: 'Adresă & acces',
     mapsBtn: 'Google Maps',
+    locationDisplayLabel: 'Format & Locație',
+    restaurantLocationName: 'La Restaurant (Rue Jourdan 18)',
+    offsiteLocationPrefix: 'Catering & Ne deplasăm noi: ',
+    mobileBarSummaryLabel: 'Bar Mobil Pescobar',
+    mobileBarSelectedLabel: 'Inclus (Stridii deschise pe loc, Prosecco & Cocktailuri)',
+    mobileBarNotSelectedLabel: 'Neinclus',
+    offsiteLocationRequiredError: 'Te rugăm să indici orașul sau adresa evenimentului.',
   },
 };
 
@@ -223,6 +273,9 @@ export function PrivateEventsWizard({
   const ui = UI_COPY[locale] ?? UI_COPY.fr;
   const wizardCardRef = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [locationType, setLocationType] = useState<'restaurant' | 'offsite'>('restaurant');
+  const [offsiteLocation, setOffsiteLocation] = useState<string>('');
+  const [withMobileBar, setWithMobileBar] = useState<boolean>(false);
   const [eventType, setEventType] = useState<string>(copy.eventTypes[0]);
   const [date, setDate] = useState<string>('');
   const [guests, setGuests] = useState<string>('12–20');
@@ -238,6 +291,9 @@ export function PrivateEventsWizard({
   const guestsInvalid = !guests.trim();
   const guestsMissing = showStep1Errors && guestsInvalid;
 
+  const offsiteLocationInvalid = locationType === 'offsite' && !offsiteLocation.trim();
+  const offsiteLocationMissing = showStep1Errors && offsiteLocationInvalid;
+
   const firstNameInvalid = !firstName.trim();
   const lastNameInvalid = !lastName.trim();
   const phoneInvalid = !phone.trim();
@@ -247,6 +303,11 @@ export function PrivateEventsWizard({
   const lastNameMissing = showStep2Errors && lastNameInvalid;
   const phoneMissing = showStep2Errors && phoneInvalid;
   const emailHasError = showStep2Errors && emailInvalid;
+
+  const step1ValidationFields = () => [
+    { id: 'pe-offsite-location', invalid: offsiteLocationInvalid },
+    { id: 'pe-guests', invalid: guestsInvalid },
+  ];
 
   const step2ValidationFields = () => [
     { id: 'pe-first-name', invalid: !firstName.trim() },
@@ -264,8 +325,17 @@ export function PrivateEventsWizard({
     : fullName;
 
   const buildSummaryText = () => {
+    const locText = locationType === 'restaurant'
+      ? ui.restaurantLocationName
+      : `${ui.offsiteLocationPrefix}${offsiteLocation.trim() || '—'}`;
+    const barText = withMobileBar
+      ? `• ${ui.mobileBarSummaryLabel}: ${ui.mobileBarSelectedLabel}`
+      : '';
+
     return [
       `Pescobar Seafood — ${eventType}`,
+      `• ${ui.locationDisplayLabel}: ${locText}`,
+      barText,
       date ? `• ${copy.dateLabel}: ${date}` : '',
       guests ? `• ${copy.guestsLabel}: ${guests}` : '',
       contactDisplay ? `• ${copy.nameLabel}: ${contactDisplay}` : '',
@@ -278,7 +348,7 @@ export function PrivateEventsWizard({
   };
 
   const mailtoUrl = `mailto:${SITE_CONFIG.email}?subject=${encodeURIComponent(
-    `Pescobar — ${eventType}${date ? ` (${date})` : ''}${contactDisplay ? ` — ${contactDisplay}` : ''}`
+    `Pescobar — ${eventType}${locationType === 'offsite' ? ' (Catering & Bar Mobil)' : ''}${date ? ` (${date})` : ''}${contactDisplay ? ` — ${contactDisplay}` : ''}`
   )}&body=${encodeURIComponent(buildSummaryText())}`;
 
   const whatsappUrl = `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(
@@ -291,9 +361,9 @@ export function PrivateEventsWizard({
   };
 
   const handleStep1Next = () => {
-    if (guestsInvalid) {
+    if (guestsInvalid || offsiteLocationInvalid) {
       setShowStep1Errors(true);
-      focusFirstInvalidField([{ id: 'pe-guests', invalid: true }]);
+      focusFirstInvalidField(step1ValidationFields());
       return;
     }
     setShowStep1Errors(false);
@@ -316,6 +386,9 @@ export function PrivateEventsWizard({
       body: JSON.stringify({
         type: 'private_event',
         event_type: eventType,
+        location_type: locationType,
+        offsite_location: locationType === 'offsite' ? offsiteLocation.trim() : null,
+        with_mobile_bar: withMobileBar,
         event_date: date || null,
         guests_count: guests || null,
         first_name: firstName.trim(),
@@ -336,11 +409,11 @@ export function PrivateEventsWizard({
       goToStep(1);
       return;
     }
-    if (guestsInvalid) {
+    if (guestsInvalid || offsiteLocationInvalid) {
       setStep(1);
       setShowStep1Errors(true);
       setTimeout(
-        () => focusFirstInvalidField([{ id: 'pe-guests', invalid: true }]),
+        () => focusFirstInvalidField(step1ValidationFields()),
         20
       );
       return;
@@ -419,7 +492,130 @@ export function PrivateEventsWizard({
       {/* STEP 1: Format, Guests & Date */}
       {step === 1 && (
         <div className="relative z-10 space-y-6">
-          {/* Event Format Cards */}
+          {/* 1. Location / Format Selection: Restaurant vs Offsite */}
+          <div>
+            <label className="mb-2.5 block text-xs font-bold tracking-[0.12em] uppercase text-[#B8C7DC]">
+              {copy.locationTypeLabel}
+            </label>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {/* Option 1: La Restaurant */}
+              <button
+                type="button"
+                onClick={() => setLocationType('restaurant')}
+                className={`group relative rounded-xl border p-4 text-left transition-all ${
+                  locationType === 'restaurant'
+                    ? 'border-[#C8A96A] bg-[#C8A96A]/15 shadow-md shadow-[#C8A96A]/5 ring-1 ring-[#C8A96A]'
+                    : 'border-white/15 bg-[#070D17] hover:border-[#C8A96A]/50'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <div
+                      className={`flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
+                        locationType === 'restaurant'
+                          ? 'bg-[#C8A96A] text-[#070D17]'
+                          : 'bg-white/5 text-[#DFC286] group-hover:bg-[#C8A96A]/20'
+                      }`}
+                    >
+                      <Building2 className="h-4 w-4" />
+                    </div>
+                    <span
+                      className={`text-sm font-bold ${
+                        locationType === 'restaurant' ? 'text-white' : 'text-white/90'
+                      }`}
+                    >
+                      {copy.locationRestaurantTitle}
+                    </span>
+                  </div>
+                  {locationType === 'restaurant' && (
+                    <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#C8A96A] text-[#070D17]">
+                      <Check className="h-3 w-3 stroke-[3]" />
+                    </div>
+                  )}
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-[#B8C7DC]">
+                  {copy.locationRestaurantDesc}
+                </p>
+              </button>
+
+              {/* Option 2: Catering & Ne deplasăm noi */}
+              <button
+                type="button"
+                onClick={() => setLocationType('offsite')}
+                className={`group relative rounded-xl border p-4 text-left transition-all ${
+                  locationType === 'offsite'
+                    ? 'border-[#C8A96A] bg-[#C8A96A]/15 shadow-md shadow-[#C8A96A]/5 ring-1 ring-[#C8A96A]'
+                    : 'border-white/15 bg-[#070D17] hover:border-[#C8A96A]/50'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <div
+                      className={`flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
+                        locationType === 'offsite'
+                          ? 'bg-[#C8A96A] text-[#070D17]'
+                          : 'bg-white/5 text-[#DFC286] group-hover:bg-[#C8A96A]/20'
+                      }`}
+                    >
+                      <Truck className="h-4 w-4" />
+                    </div>
+                    <span
+                      className={`text-sm font-bold ${
+                        locationType === 'offsite' ? 'text-white' : 'text-white/90'
+                      }`}
+                    >
+                      {copy.locationOffsiteTitle}
+                    </span>
+                  </div>
+                  {locationType === 'offsite' && (
+                    <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#C8A96A] text-[#070D17]">
+                      <Check className="h-3 w-3 stroke-[3]" />
+                    </div>
+                  )}
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-[#B8C7DC]">
+                  {copy.locationOffsiteDesc}
+                </p>
+              </button>
+            </div>
+
+            {/* Address / City Input if Offsite selected */}
+            {locationType === 'offsite' && (
+              <div className="mt-3.5 rounded-xl border border-[#C8A96A]/35 bg-[#070D17] p-3.5 sm:p-4 animate-in fade-in slide-in-from-top-1 duration-200">
+                <label
+                  htmlFor="pe-offsite-location"
+                  className={`mb-2 flex items-center gap-2 text-xs font-bold tracking-[0.12em] uppercase transition-colors ${getFieldLabelClass(
+                    offsiteLocationMissing
+                  )}`}
+                >
+                  <MapPin
+                    className={`h-3.5 w-3.5 ${
+                      offsiteLocationMissing ? 'text-rose-400' : 'text-[#C8A96A]'
+                    }`}
+                  />
+                  <span>{copy.offsiteLocationLabel}</span>
+                </label>
+                <input
+                  id="pe-offsite-location"
+                  type="text"
+                  aria-invalid={offsiteLocationMissing}
+                  value={offsiteLocation}
+                  onChange={(e) => setOffsiteLocation(e.target.value)}
+                  placeholder={copy.offsiteLocationPlaceholder}
+                  className={`h-11 w-full rounded-xl border px-3.5 text-sm text-white placeholder:text-[#B8C7DC]/40 transition-colors focus:outline-none ${getFieldBorderClass(
+                    offsiteLocationMissing
+                  )}`}
+                />
+                {offsiteLocationMissing && (
+                  <p className="mt-1.5 text-xs font-medium text-rose-400">
+                    {ui.offsiteLocationRequiredError}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* 2. Event Format Cards */}
           <div>
             <label className="mb-2.5 block text-xs font-bold tracking-[0.12em] uppercase text-[#B8C7DC]">
               {copy.eventTypeLabel}
@@ -445,7 +641,63 @@ export function PrivateEventsWizard({
             </div>
           </div>
 
-          {/* Guest Count + Preferred Date */}
+          {/* 3. Bar Mobil Pescobar (Mobile Oyster & Cocktail Bar) Interactive Option */}
+          <div
+            onClick={() => setWithMobileBar(!withMobileBar)}
+            role="checkbox"
+            aria-checked={withMobileBar}
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === ' ' || e.key === 'Enter') {
+                e.preventDefault();
+                setWithMobileBar(!withMobileBar);
+              }
+            }}
+            className={`group relative cursor-pointer select-none rounded-xl border p-4 transition-all ${
+              withMobileBar
+                ? 'border-[#C8A96A] bg-gradient-to-r from-[#0C1524] via-[#162238] to-[#0C1524] shadow-lg shadow-[#C8A96A]/10 ring-1 ring-[#C8A96A]'
+                : 'border-white/15 bg-[#070D17] hover:border-[#C8A96A]/60'
+            }`}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <div
+                  className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors ${
+                    withMobileBar
+                      ? 'bg-[#C8A96A] text-[#070D17]'
+                      : 'bg-[#C8A96A]/10 text-[#DFC286] group-hover:bg-[#C8A96A]/20'
+                  }`}
+                >
+                  <Wine className="h-4 w-4" />
+                </div>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-xs font-bold text-white sm:text-sm">
+                      {copy.mobileBarTitle}
+                    </h3>
+                    <span className="rounded-full bg-[#C8A96A]/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#DFC286]">
+                      {copy.mobileBarBadge}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-[#B8C7DC]">
+                    {copy.mobileBarDesc}
+                  </p>
+                </div>
+              </div>
+
+              <div
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border transition-all ${
+                  withMobileBar
+                    ? 'border-[#C8A96A] bg-[#C8A96A] text-[#070D17]'
+                    : 'border-white/20 bg-white/5 text-transparent'
+                }`}
+              >
+                <Check className="h-3.5 w-3.5 stroke-[3]" />
+              </div>
+            </div>
+          </div>
+
+          {/* 4. Guest Count + Preferred Date */}
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-12">
             <div className="sm:col-span-7">
               <label
@@ -538,7 +790,21 @@ export function PrivateEventsWizard({
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-semibold text-white">
               <span className="text-[#DFC286]">{eventType}</span>
               <span className="text-white/30">•</span>
-              <span className="tabular-nums">{guests || '12'}</span>
+              <span className="text-[#DFC286]">
+                {locationType === 'restaurant'
+                  ? '🏛️ Rue Jourdan 18'
+                  : `🚚 ${offsiteLocation ? offsiteLocation : 'Catering'}`}
+              </span>
+              {withMobileBar && (
+                <>
+                  <span className="text-white/30">•</span>
+                  <span className="rounded-md bg-[#C8A96A]/20 px-1.5 py-0.5 text-[11px] font-bold text-[#DFC286]">
+                    🍸 Bar Mobil
+                  </span>
+                </>
+              )}
+              <span className="text-white/30">•</span>
+              <span className="tabular-nums">{guests || '12'} pers.</span>
               {date && (
                 <>
                   <span className="text-white/30">•</span>
@@ -759,10 +1025,23 @@ export function PrivateEventsWizard({
               </button>
             </div>
 
-            <div className="relative z-10 mt-5 grid grid-cols-1 gap-3 rounded-xl border border-white/10 bg-[#0C1524] p-4 text-xs sm:grid-cols-3">
+            <div className="relative z-10 mt-5 grid grid-cols-1 gap-3 rounded-xl border border-white/10 bg-[#0C1524] p-4 text-xs sm:grid-cols-2 lg:grid-cols-4">
               <div>
                 <span className="text-[#B8C7DC]">{copy.eventTypeLabel}</span>
                 <p className="mt-1 font-bold text-[#DFC286]">{eventType}</p>
+              </div>
+              <div>
+                <span className="text-[#B8C7DC]">{ui.locationDisplayLabel}</span>
+                <p className="mt-1 font-bold text-white">
+                  {locationType === 'restaurant'
+                    ? ui.restaurantLocationName
+                    : `${ui.offsiteLocationPrefix}${offsiteLocation || '—'}`}
+                </p>
+                {withMobileBar && (
+                  <p className="mt-0.5 font-semibold text-[#DFC286]">
+                    + {ui.mobileBarSummaryLabel}
+                  </p>
+                )}
               </div>
               <div>
                 <span className="text-[#B8C7DC]">{copy.guestsLabel}</span>

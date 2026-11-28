@@ -3,6 +3,10 @@
  * Server AND client safe: defaults mirror `SITE_CONFIG`.
  */
 import { SITE_CONFIG } from '@/config/site';
+import {
+  DEFAULT_EMAIL_TEMPLATES,
+  type EmailTemplatesBundle,
+} from '@/lib/email-templates-contract';
 import type { LocalizedText } from '@/lib/menu-contract';
 
 export type DayOfWeekKey =
@@ -94,6 +98,7 @@ export interface RestaurantSettingsBundle {
     enabled: boolean;
     message: string;
   };
+  email_templates: EmailTemplatesBundle;
 }
 
 const DEFAULT_DAY: DaySchedule = {
@@ -174,5 +179,6 @@ export const DEFAULT_RESTAURANT_SETTINGS: RestaurantSettingsBundle = {
     enabled: false,
     message: 'Site en maintenance — réservations par téléphone au +32 499 00 70 22.',
   },
+  email_templates: DEFAULT_EMAIL_TEMPLATES,
 };
 

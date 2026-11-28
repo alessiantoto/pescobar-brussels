@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   Phone,
   MessageSquare,
@@ -16,6 +17,7 @@ import {
   ArrowRight,
   UtensilsCrossed,
   ExternalLink,
+  Sparkles,
 } from 'lucide-react';
 import { SITE_CONFIG, type Locale } from '@/config/site';
 import type { Dictionary } from '@/i18n/dictionaries';
@@ -113,9 +115,11 @@ interface WizardCopy {
   newReservationBtn: string;
   beforeVisitKicker: string;
   beforeVisitTitle: string;
+  menuCtaBadge: string;
   menuCtaTitle: string;
   menuCtaDesc: string;
   menuCtaBtn: string;
+  addressCtaBadge: string;
   addressCtaTitle: string;
   addressCtaDesc: string;
   addressCtaBtn: string;
@@ -124,7 +128,7 @@ interface WizardCopy {
 
 const WIZARD_COPY: Record<Locale, WizardCopy> = {
   fr: {
-    stepLabels: ['01. Convives & Date', '02. Heure & Espace', '03. Coordonnées', '04. Confirmation'],
+    stepLabels: ['01. Convives & Date', '02. Heure', '03. Coordonnées', '04. Confirmation'],
     stepProgressLabel: 'Étape',
     guestsTitle: 'Nombre de convives',
     guestsUnit: 'convives',
@@ -183,16 +187,20 @@ const WIZARD_COPY: Record<Locale, WizardCopy> = {
     newReservationBtn: 'Réserver une autre table',
     beforeVisitKicker: 'AVANT VOTRE VENUE',
     beforeVisitTitle: 'Préparez votre passage à Bruxelles',
+    menuCtaBadge: 'Spécialité Maison',
     menuCtaTitle: 'Parcourir la carte',
-    menuCtaDesc: 'Découvrez nos Seafood Boil, poulpe grillé et plateaux à partager avant d’arriver.',
-    menuCtaBtn: 'Voir le menu',
-    addressCtaTitle: 'Adresse & accès',
-    addressCtaDesc: 'Rue Jourdan 18, 1060 Saint-Gilles • À 2 min de l’Avenue Louise.',
-    addressCtaBtn: 'Infos & accès',
+    menuCtaDesc:
+      'Découvrez nos Seafood Boil, poulpe grillé, grands plateaux et accords mets & vins avant d’arriver.',
+    menuCtaBtn: 'Voir le Menu & Prix',
+    addressCtaBadge: 'Saint-Gilles • Louise',
+    addressCtaTitle: 'Adresse & Accès Facile',
+    addressCtaDesc:
+      'Rue Jourdan 18, 1060 Saint-Gilles • À 2 min de l’Avenue Louise et du Métro Louise.',
+    addressCtaBtn: 'Infos & Accès',
     mapsCtaBtn: 'Google Maps',
   },
   nl: {
-    stepLabels: ['01. Gasten & Datum', '02. Tijdstip & Tafel', '03. Gegevens', '04. Bevestiging'],
+    stepLabels: ['01. Gasten & Datum', '02. Tijdstip', '03. Gegevens', '04. Bevestiging'],
     stepProgressLabel: 'Stap',
     guestsTitle: 'Aantal gasten',
     guestsUnit: 'gasten',
@@ -251,16 +259,20 @@ const WIZARD_COPY: Record<Locale, WizardCopy> = {
     newReservationBtn: 'Nog een tafel reserveren',
     beforeVisitKicker: 'VOOR UW BEZOEK',
     beforeVisitTitle: 'Bereid uw bezoek in Brussel voor',
-    menuCtaTitle: 'Bekijk de menukaart',
-    menuCtaDesc: 'Ontdek onze Seafood Boil, gegrilde octopus en volledige kaart met prijzen.',
-    menuCtaBtn: 'Naar de kaart',
-    addressCtaTitle: 'Adres & bereikbaarheid',
-    addressCtaDesc: 'Rue Jourdan 18, 1060 Sint-Gillis • Op 2 min van de Louizalaan.',
-    addressCtaBtn: 'Adres & info',
+    menuCtaBadge: 'Huisspecialiteit',
+    menuCtaTitle: 'Bekijk de Menukaart',
+    menuCtaDesc:
+      'Ontdek onze legendarische Seafood Boil, gegrilde octopus, royale zeevruchtenschotels en wijnen.',
+    menuCtaBtn: 'Bekijk Menu & Prijzen',
+    addressCtaBadge: 'Sint-Gillis • Louiza',
+    addressCtaTitle: 'Adres & Bereikbaarheid',
+    addressCtaDesc:
+      'Rue Jourdan 18, 1060 Sint-Gillis • Op 2 min van de Louizalaan en metro.',
+    addressCtaBtn: 'Adres & Route',
     mapsCtaBtn: 'Google Maps',
   },
   en: {
-    stepLabels: ['01. Guests & Date', '02. Time & Seating', '03. Your Details', '04. Confirmation'],
+    stepLabels: ['01. Guests & Date', '02. Time', '03. Your Details', '04. Confirmation'],
     stepProgressLabel: 'Step',
     guestsTitle: 'Number of Guests',
     guestsUnit: 'guests',
@@ -318,17 +330,21 @@ const WIZARD_COPY: Record<Locale, WizardCopy> = {
     helpCall: 'Call the restaurant',
     newReservationBtn: 'Book another table',
     beforeVisitKicker: 'BEFORE YOU ARRIVE',
-    beforeVisitTitle: 'Plan your evening in Brussels',
-    menuCtaTitle: 'Explore the Menu',
-    menuCtaDesc: 'Preview our Seafood Boil pots, whole octopus, wines and cocktails.',
-    menuCtaBtn: 'Browse Menu',
-    addressCtaTitle: 'Restaurant Address',
-    addressCtaDesc: 'Rue Jourdan 18, 1060 Saint-Gilles • 2 min from Avenue Louise.',
-    addressCtaBtn: 'Address & Access',
+    beforeVisitTitle: 'Plan your visit to Pescobar',
+    menuCtaBadge: 'House Specialty',
+    menuCtaTitle: 'Explore Menu & Prices',
+    menuCtaDesc:
+      'Discover our legendary Seafood Boil pots, whole grilled octopus, royal platters and curated wine pairings.',
+    menuCtaBtn: 'View Menu & Prices',
+    addressCtaBadge: 'Saint-Gilles • Louise',
+    addressCtaTitle: 'Address & Directions',
+    addressCtaDesc:
+      'Rue Jourdan 18, 1060 Saint-Gilles • 2 min walk from Avenue Louise & Louise Metro.',
+    addressCtaBtn: 'Directions & Info',
     mapsCtaBtn: 'Google Maps',
   },
   ro: {
-    stepLabels: ['01. Persoane & Dată', '02. Oră & Zonă', '03. Date & Mesaj', '04. Confirmare'],
+    stepLabels: ['01. Persoane & Dată', '02. Oră', '03. Date & Mesaj', '04. Confirmare'],
     stepProgressLabel: 'Pasul',
     guestsTitle: 'Număr de persoane',
     guestsUnit: 'persoane',
@@ -387,12 +403,16 @@ const WIZARD_COPY: Record<Locale, WizardCopy> = {
     newReservationBtn: 'Fă o altă rezervare',
     beforeVisitKicker: 'ÎNAINTE SĂ AJUNGEȚI',
     beforeVisitTitle: 'Pregătește vizita ta la Pescobar',
-    menuCtaTitle: 'Răsfoiește Meniul',
-    menuCtaDesc: 'Descoperă Seafood Boil, caracatița la grătar și platourile de împărțit.',
-    menuCtaBtn: 'Vezi Meniul',
-    addressCtaTitle: 'Adresă & Indicații',
-    addressCtaDesc: 'Rue Jourdan 18, 1060 Saint-Gilles • La 2 min de Avenue Louise.',
-    addressCtaBtn: 'Adresă & Acces',
+    menuCtaBadge: 'Specialitatea Casei',
+    menuCtaTitle: 'Răsfoiește Meniul & Prețurile',
+    menuCtaDesc:
+      'Descoperă legendarul Seafood Boil, caracatița întreagă la grătar, platourile regale și vinurile alese.',
+    menuCtaBtn: 'Vezi Meniul & Prețurile',
+    addressCtaBadge: 'Saint-Gilles • Louise',
+    addressCtaTitle: 'Adresă & Acces Rapid',
+    addressCtaDesc:
+      'Rue Jourdan 18, 1060 Saint-Gilles • La 2 minute de mers pe jos de Avenue Louise.',
+    addressCtaBtn: 'Ghid & Indicații',
     mapsCtaBtn: 'Google Maps',
   },
 };
@@ -539,7 +559,6 @@ export function ReservationWidget({ dict, locale }: ReservationWidgetProps) {
       `• ${dict.reservationForm.dateLabel}: ${date}`,
       `• ${dict.reservationForm.timeLabel}: ${time}`,
       `• ${copy.passGuestLabel}: ${guestsDisplay} ${copy.guestsUnit}`,
-      `• ${dict.reservationForm.zoneLabel}: ${zoneDisplay}`,
       fullName ? `• ${copy.passContactLabel}: ${fullName}` : '',
       phone ? `• ${dict.reservationForm.phoneLabel}: ${phone}` : '',
       email.trim() ? `• E-mail: ${email.trim()}` : '',
@@ -562,7 +581,7 @@ export function ReservationWidget({ dict, locale }: ReservationWidgetProps) {
       `Pescobar Seafood Brussels — Rezervare masă (${guestsDisplay} pers.)`
     );
     const details = encodeURIComponent(
-      `Rezervare masă la Pescobar Seafood Brussels.\nOaspete: ${fullName || 'Client'}\nZonă: ${zoneDisplay}\nTelefon: ${phone}\nAdresă: ${SITE_CONFIG.address.full}`
+      `Rezervare masă la Pescobar Seafood Brussels.\nOaspete: ${fullName || 'Client'}\nTelefon: ${phone}\nAdresă: ${SITE_CONFIG.address.full}`
     );
     const location = encodeURIComponent(SITE_CONFIG.address.full);
     return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${startStr}/${endStr}&details=${details}&location=${location}`;
@@ -889,43 +908,6 @@ export function ReservationWidget({ dict, locale }: ReservationWidgetProps) {
             </div>
           </div>
 
-          {/* Seating Preference (3 Clean Cards) */}
-          <div ref={seatingSectionRef}>
-            <label className="mb-2 flex items-center gap-2 text-xs font-bold tracking-[0.14em] uppercase text-[#B8C7DC] sm:mb-2.5">
-              <MapPin className="h-3.5 w-3.5 text-[#C8A96A]" />
-              <span>{copy.zoneTitle}</span>
-            </label>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-2.5">
-              {zoneKeys.map((zoneKey) => {
-                const isActive = zone === zoneKey;
-                const zoneInfo = copy.zones[zoneKey];
-                return (
-                  <button
-                    key={zoneKey}
-                    type="button"
-                    onClick={() => handleSelectZone(zoneKey)}
-                    className={`flex flex-col justify-between rounded-xl border p-3.5 text-left transition-all sm:p-4 ${
-                      isActive
-                        ? 'border-[#C8A96A] bg-[#C8A96A] text-[#070D17] shadow-md'
-                        : 'border-white/15 bg-[#070D17] text-white hover:border-[#C8A96A]/50'
-                    }`}
-                  >
-                    <span className="text-xs font-extrabold sm:text-sm">
-                      {zoneInfo.title}
-                    </span>
-                    <span
-                      className={`mt-1 text-[11px] leading-snug ${
-                        isActive ? 'text-[#070D17]/80' : 'text-[#B8C7DC]'
-                      }`}
-                    >
-                      {zoneInfo.subtitle}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
           {/* Step 2 Nav Buttons */}
           <div
             ref={step2ActionsRef}
@@ -973,10 +955,6 @@ export function ReservationWidget({ dict, locale }: ReservationWidgetProps) {
               <span className="inline-flex items-center gap-1.5 text-white">
                 <Users className="h-3.5 w-3.5 shrink-0 text-[#C8A96A]" />
                 <span className="truncate">{guestsDisplay} {copy.guestsUnit}</span>
-              </span>
-              <span className="inline-flex min-w-0 items-center gap-1.5 text-[#C8D4E6]">
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#C8A96A]" />
-                <span className="truncate">{zoneDisplay}</span>
               </span>
             </div>
 
@@ -1184,7 +1162,7 @@ export function ReservationWidget({ dict, locale }: ReservationWidgetProps) {
             </div>
 
             {/* Ticket Details Grid */}
-            <div className="relative z-10 mt-5 grid grid-cols-2 gap-4 rounded-xl border border-white/10 bg-[#0C1524] p-4 text-xs sm:grid-cols-4">
+            <div className="relative z-10 mt-5 grid grid-cols-3 gap-4 rounded-xl border border-white/10 bg-[#0C1524] p-4 text-xs">
               <div>
                 <span className="text-[#B8C7DC]">
                   {dict.reservationForm.dateLabel}
@@ -1205,14 +1183,6 @@ export function ReservationWidget({ dict, locale }: ReservationWidgetProps) {
                 <span className="text-[#B8C7DC]">{copy.passGuestLabel}</span>
                 <p className="mt-1 text-sm font-extrabold tabular-nums text-white">
                   {guestsDisplay} {copy.guestsUnit}
-                </p>
-              </div>
-              <div>
-                <span className="text-[#B8C7DC]">
-                  {dict.reservationForm.zoneLabel}
-                </span>
-                <p className="mt-1 text-sm font-extrabold text-white">
-                  {zoneDisplay}
                 </p>
               </div>
             </div>
@@ -1320,71 +1290,156 @@ export function ReservationWidget({ dict, locale }: ReservationWidgetProps) {
 
             {/* Final Step Useful Pre-Visit CTAs: Menu & Address / Directions */}
             <div className="relative z-10 mt-7 border-t border-white/10 pt-6">
-              <div className="mb-3 flex items-center gap-2">
-                <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#C8A96A]">
-                  {copy.beforeVisitKicker}
-                </span>
-                <span className="text-xs font-medium text-[#B8C7DC]">
-                  — {copy.beforeVisitTitle}
-                </span>
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-black tracking-[0.2em] uppercase text-[#C8A96A]">
+                    {copy.beforeVisitKicker}
+                  </span>
+                  <span className="text-xs font-semibold text-[#B8C7DC]">
+                    — {copy.beforeVisitTitle}
+                  </span>
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {/* CTA 1: Browse the Menu */}
                 <Link
                   href={`/${activeLocale}/menu`}
-                  className="group flex flex-col justify-between rounded-xl border border-[#C8A96A]/35 bg-[#0C1524] p-4 transition-all hover:border-[#C8A96A] hover:bg-[#101C30]"
+                  className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#C8A96A]/40 bg-[#0C1524] transition-all duration-300 hover:border-[#C8A96A] hover:shadow-2xl hover:shadow-[#C8A96A]/10 active:scale-[0.995]"
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#C8A96A]/15 text-[#DFC286]">
-                        <UtensilsCrossed className="h-4 w-4" />
+                  {/* Food Image Banner */}
+                  <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-[#070D17]">
+                    <Image
+                      src="/images/catalog/topul-de-pe-lume-platter-2-person.jpg"
+                      alt="Pescobar Seafood Platter"
+                      fill
+                      sizes="(max-width: 640px) 100vw, 50vw"
+                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0C1524] via-[#0C1524]/40 to-transparent" />
+                    <div className="absolute inset-0 bg-black/10 transition-colors duration-300 group-hover:bg-transparent" />
+
+                    {/* Luxury Floating Badge */}
+                    <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 rounded-full border border-[#C8A96A]/50 bg-[#070D17]/85 px-3 py-1 backdrop-blur-md shadow-lg">
+                      <Sparkles className="h-3 w-3 text-[#DFC286]" />
+                      <span className="text-[10px] font-black tracking-widest uppercase text-[#DFC286]">
+                        {copy.menuCtaBadge}
                       </span>
-                      <ArrowRight className="h-4 w-4 text-[#C8A96A] transition-transform group-hover:translate-x-1" />
                     </div>
-                    <h4 className="mt-3 text-sm font-extrabold text-white">
-                      {copy.menuCtaTitle}
-                    </h4>
-                    <p className="mt-1 text-xs leading-relaxed text-[#B8C7DC]">
-                      {copy.menuCtaDesc}
-                    </p>
+
+                    {/* Action Indicator */}
+                    <div className="absolute top-3 right-3 z-10 flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-[#070D17]/85 text-[#DFC286] backdrop-blur-md transition-all duration-300 group-hover:border-[#C8A96A] group-hover:bg-[#C8A96A] group-hover:text-[#070D17]">
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+                    </div>
+
+                    <div className="absolute bottom-2.5 left-3 z-10">
+                      <span className="text-[11px] font-medium text-[#DFC286]/90 drop-shadow-md">
+                        Seafood Boil • Platouri • Vinuri Alese
+                      </span>
+                    </div>
                   </div>
-                  <span className="mt-3 text-xs font-bold tracking-wider uppercase text-[#DFC286]">
-                    {copy.menuCtaBtn} →
-                  </span>
+
+                  {/* Card Content */}
+                  <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#C8A96A]/15 text-[#DFC286] ring-1 ring-[#C8A96A]/30">
+                          <UtensilsCrossed className="h-3.5 w-3.5" />
+                        </span>
+                        <h4 className="text-sm sm:text-base font-extrabold text-white transition-colors group-hover:text-[#DFC286]">
+                          {copy.menuCtaTitle}
+                        </h4>
+                      </div>
+                      <p className="mt-2 text-xs leading-relaxed text-[#B8C7DC]">
+                        {copy.menuCtaDesc}
+                      </p>
+                    </div>
+
+                    {/* Prominent Elegant Button */}
+                    <div className="mt-4 pt-3 border-t border-white/10">
+                      <span className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#C8A96A]/50 bg-gradient-to-r from-[#C8A96A]/20 via-[#DFC286]/25 to-[#C8A96A]/20 px-4 py-2.5 text-xs font-black tracking-wide uppercase text-[#DFC286] shadow-sm transition-all duration-300 group-hover:border-[#C8A96A] group-hover:bg-gradient-to-r group-hover:from-[#C8A96A] group-hover:to-[#DFC286] group-hover:text-[#070D17]">
+                        <span>{copy.menuCtaBtn}</span>
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+                      </span>
+                    </div>
+                  </div>
                 </Link>
 
                 {/* CTA 2: Restaurant Address & Directions */}
-                <div className="flex flex-col justify-between rounded-xl border border-white/15 bg-[#0C1524] p-4">
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#C8A96A]/15 text-[#DFC286]">
-                        <MapPin className="h-4 w-4" />
+                <div className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-[#0C1524] transition-all duration-300 hover:border-white/30 hover:shadow-2xl active:scale-[0.995]">
+                  {/* Location Image Banner */}
+                  <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-[#070D17]">
+                    <Image
+                      src="/images/pescobar-storefront-bruxelles.jpg"
+                      alt="Pescobar Seafood Restaurant Bruxelles"
+                      fill
+                      sizes="(max-width: 640px) 100vw, 50vw"
+                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0C1524] via-[#0C1524]/40 to-transparent" />
+                    <div className="absolute inset-0 bg-black/10 transition-colors duration-300 group-hover:bg-transparent" />
+
+                    {/* Location Badge */}
+                    <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 rounded-full border border-white/20 bg-[#070D17]/85 px-3 py-1 backdrop-blur-md shadow-lg">
+                      <MapPin className="h-3 w-3 text-[#DFC286]" />
+                      <span className="text-[10px] font-black tracking-widest uppercase text-white/90">
+                        {copy.addressCtaBadge}
                       </span>
                     </div>
-                    <h4 className="mt-3 text-sm font-extrabold text-white">
-                      {copy.addressCtaTitle}
-                    </h4>
-                    <p className="mt-1 text-xs leading-relaxed text-[#B8C7DC]">
-                      {copy.addressCtaDesc}
-                    </p>
-                  </div>
-                  <div className="mt-3 flex flex-wrap items-center gap-3">
-                    <Link
-                      href={`/${activeLocale}/contact`}
-                      className="text-xs font-bold tracking-wider uppercase text-[#DFC286] transition-colors hover:text-white"
-                    >
-                      {copy.addressCtaBtn} →
-                    </Link>
+
+                    {/* External Link Indicator */}
                     <a
                       href={SITE_CONFIG.address.googleMapsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-white/80 transition-colors hover:text-[#DFC286]"
+                      className="absolute top-3 right-3 z-10 flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-[#070D17]/85 text-white/90 backdrop-blur-md transition-all duration-300 hover:border-[#C8A96A] hover:bg-[#C8A96A] hover:text-[#070D17]"
+                      aria-label={copy.mapsCtaBtn}
                     >
-                      <span>{copy.mapsCtaBtn}</span>
-                      <ExternalLink className="h-3 w-3" />
+                      <ExternalLink className="h-3.5 w-3.5" />
                     </a>
+
+                    <div className="absolute bottom-2.5 left-3 z-10">
+                      <span className="text-[11px] font-medium text-white/80 drop-shadow-md">
+                        Rue Jourdan 18 • Louise
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Card Content */}
+                  <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#C8A96A]/15 text-[#DFC286] ring-1 ring-[#C8A96A]/30">
+                          <MapPin className="h-3.5 w-3.5" />
+                        </span>
+                        <h4 className="text-sm sm:text-base font-extrabold text-white">
+                          {copy.addressCtaTitle}
+                        </h4>
+                      </div>
+                      <p className="mt-2 text-xs leading-relaxed text-[#B8C7DC]">
+                        {copy.addressCtaDesc}
+                      </p>
+                    </div>
+
+                    {/* Dual Action Buttons */}
+                    <div className="mt-4 pt-3 border-t border-white/10 grid grid-cols-2 gap-2">
+                      <Link
+                        href={`/${activeLocale}/contact`}
+                        className="flex items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/5 px-3 py-2.5 text-center text-xs font-bold text-white transition-all duration-200 hover:border-[#C8A96A] hover:bg-[#101C30] hover:text-[#DFC286]"
+                      >
+                        <span>{copy.addressCtaBtn}</span>
+                        <ArrowRight className="h-3 w-3" />
+                      </Link>
+                      <a
+                        href={SITE_CONFIG.address.googleMapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-center gap-1.5 rounded-xl border border-[#C8A96A]/40 bg-[#C8A96A]/10 px-3 py-2.5 text-center text-xs font-bold text-[#DFC286] transition-all duration-200 hover:border-[#C8A96A] hover:bg-[#C8A96A]/25 hover:text-white"
+                      >
+                        <span>{copy.mapsCtaBtn}</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </div>
                   </div>
                 </div>
               </div>

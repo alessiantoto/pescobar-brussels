@@ -260,6 +260,20 @@ export default function MessagesClient({ initialMessages }: Props) {
                 {/* Event meta tags if applicable */}
                 {isEvent && (
                   <div className="flex items-center gap-3 text-xs bg-slate-50 rounded-xl p-3 border border-slate-200 flex-wrap">
+                    {m.locationType && (
+                      <span className={`font-semibold px-2 py-0.5 rounded-md ${
+                        m.locationType === 'offsite'
+                          ? 'bg-amber-100 text-amber-900 border border-amber-200'
+                          : 'bg-blue-100 text-blue-900 border border-blue-200'
+                      }`}>
+                        {m.locationType === 'offsite' ? `🚚 Deplasare: ${m.offsiteLocation || 'Locație client'}` : '🏛️ La Restaurant (Rue Jourdan 18)'}
+                      </span>
+                    )}
+                    {m.withMobileBar && (
+                      <span className="font-semibold bg-emerald-100 text-emerald-900 border border-emerald-200 px-2 py-0.5 rounded-md">
+                        🍸 + Bar Mobil
+                      </span>
+                    )}
                     {m.eventType && (
                       <span className="font-semibold text-slate-800">
                         Tip: {m.eventType}

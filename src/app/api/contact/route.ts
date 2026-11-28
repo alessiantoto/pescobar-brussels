@@ -48,6 +48,9 @@ export async function POST(request: Request) {
   // Handle Private Event Inquiry
   if (type === 'private_event') {
     const eventType = String(body.event_type || 'Événement Privé').trim();
+    const locationType = body.location_type === 'offsite' ? 'offsite' : 'restaurant';
+    const offsiteLocation = typeof body.offsite_location === 'string' ? body.offsite_location.trim() : null;
+    const withMobileBar = Boolean(body.with_mobile_bar);
     const eventDate = String(body.event_date || '').trim() || null;
     const guestsCount = String(body.guests_count || '').trim() || null;
     const company = String(body.company || '').trim() || null;
@@ -62,6 +65,9 @@ export async function POST(request: Request) {
     try {
       const result = await sendPrivateEventEmail({
         eventType,
+        locationType,
+        offsiteLocation,
+        withMobileBar,
         eventDate,
         guestsCount,
         firstName,
@@ -73,11 +79,16 @@ export async function POST(request: Request) {
         locale,
       });
 
+      const locationSummary = locationType === 'offsite'
+        ? `Deplasare / Catering: ${offsiteLocation || 'Locație client'}`
+        : 'La Restaurant (Rue Jourdan 18)';
+      const barSummary = withMobileBar ? ' + Bar Mobil' : '';
+
       await writeAuditLog({
         actorEmail: email || 'contact@client',
         action: 'contact.private_event',
         entity: 'reservation',
-        summary: `Cerere eveniment privat: ${firstName} ${lastName} (${guestsCount || '?'} pers, ${eventDate || 'fără dată'})`,
+        summary: `Cerere eveniment: ${firstName} ${lastName} (${locationSummary}${barSummary}, ${guestsCount || '?'} pers, ${eventDate || 'fără dată'})`,
         diff: {
           type: 'private_event',
           firstName,
@@ -86,6 +97,9 @@ export async function POST(request: Request) {
           email,
           phone,
           eventType,
+          locationType,
+          offsiteLocation,
+          withMobileBar,
           eventDate,
           guestsCount,
           message,

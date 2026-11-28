@@ -125,7 +125,8 @@ export async function POST(request: Request) {
       occasion: occasion ? occasion.slice(0, 120) : null,
       notes: notes ? notes.slice(0, 600) : null,
       locale,
-      status: 'pending',
+      status: 'confirmed',
+      confirmed_at: new Date().toISOString(),
       source: 'website',
     })
     .select('id')
