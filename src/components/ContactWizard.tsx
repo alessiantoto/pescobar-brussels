@@ -8,6 +8,7 @@ import {
   Calendar,
   CheckCircle2,
   ExternalLink,
+  Loader2,
   Mail,
   MapPin,
   MessageSquare,
@@ -126,6 +127,9 @@ export function ContactWizard({
   const [phone, setPhone] = useState<string>('');
   const [message, setMessage] = useState<string>('');
   const [showErrors, setShowErrors] = useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [hasSubmitted, setHasSubmitted] = useState<boolean>(false);
 
   const firstNameInvalid = !firstName.trim();
   const lastNameInvalid = !lastName.trim();
@@ -147,32 +151,66 @@ export function ContactWizard({
 
   const fullName = [firstName.trim(), lastName.trim()].filter(Boolean).join(' ');
 
-  const handleStep1Submit = (e: React.FormEvent) => {
+  const handleStep1Submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     if (firstNameInvalid || lastNameInvalid || emailInvalid || messageInvalid) {
       setShowErrors(true);
       focusFirstInvalidField(step1ValidationFields());
       return;
     }
     setShowErrors(false);
+    setSubmitError(null);
+    setIsSubmitting(true);
 
-    // Send email notification to restaurant and confirmation to customer
-    fetch('/api/contact', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        type: 'contact',
-        first_name: firstName.trim(),
-        last_name: lastName.trim(),
-        email: email.trim(),
-        phone: phone.trim() || null,
-        subject: subject || 'Contact',
-        message: message.trim(),
-        locale,
-      }),
-    }).catch(() => {});
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'contact',
+          first_name: firstName.trim(),
+          last_name: lastName.trim(),
+          email: email.trim(),
+          phone: phone.trim() || null,
+          subject: subject || 'Contact',
+          message: message.trim(),
+          locale,
+        }),
+      });
+      const json = (await res.json().catch(() => null)) as
+        | { ok?: boolean; error?: string }
+        | null;
 
-    setStep(2);
+      if (!res.ok || (json && json.ok === false)) {
+        setSubmitError(
+          json?.error ||
+            (locale === 'ro'
+              ? 'Mesajul nu a putut fi trimis. Încercați din nou.'
+              : locale === 'nl'
+              ? 'Bericht kon niet worden verzonden. Probeer het opnieuw.'
+              : locale === 'en'
+              ? 'Message could not be sent. Please try again.'
+              : 'L’envoi a échoué. Veuillez réessayer.')
+        );
+        return;
+      }
+
+      setHasSubmitted(true);
+      setStep(2);
+    } catch {
+      setSubmitError(
+        locale === 'ro'
+          ? 'Eroare de conexiune. Încercați din nou.'
+          : locale === 'nl'
+          ? 'Verbindingsfout. Probeer het opnieuw.'
+          : locale === 'en'
+          ? 'Network error. Please try again.'
+          : 'Erreur réseau. Veuillez réessayer.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const buildLines = () => {
@@ -243,13 +281,15 @@ export function ContactWizard({
                 onClick={() => {
                   if (s === 1) {
                     setStep(1);
-                  } else if (canGoStep2) {
+                  } else if (hasSubmitted) {
                     setShowErrors(false);
                     setStep(2);
                   } else {
                     setStep(1);
-                    setShowErrors(true);
-                    setTimeout(() => focusFirstInvalidField(step1ValidationFields()), 20);
+                    if (!canGoStep2) {
+                      setShowErrors(true);
+                      setTimeout(() => focusFirstInvalidField(step1ValidationFields()), 20);
+                    }
                   }
                 }}
                 className={`flex min-h-[36px] items-center justify-center rounded-lg px-2 py-1.5 text-center text-xs font-bold transition-all ${
@@ -440,13 +480,26 @@ export function ContactWizard({
             )}
           </div>
 
+          {submitError && (
+            <div className="rounded-xl border border-rose-500/40 bg-rose-950/50 px-4 py-3 text-xs font-medium text-rose-200">
+              {submitError}
+            </div>
+          )}
+
           <div className="flex flex-col gap-2.5 pt-1 sm:flex-row">
             <button
               type="submit"
-              className="inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#C8A96A] px-6 text-xs font-bold tracking-wider uppercase text-[#070D17] transition-colors hover:bg-[#DFC286] sm:w-auto sm:flex-1"
+              disabled={isSubmitting}
+              className="inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#C8A96A] px-6 text-xs font-bold tracking-wider uppercase text-[#070D17] transition-colors hover:bg-[#DFC286] disabled:opacity-70 sm:w-auto sm:flex-1"
             >
-              <span>{copy.submitCta}</span>
-              <ArrowRight className="h-4 w-4" />
+              {isSubmitting ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <>
+                  <span>{copy.submitCta}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </>
+              )}
             </button>
 
             <a
