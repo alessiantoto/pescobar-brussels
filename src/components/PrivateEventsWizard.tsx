@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -9,9 +10,9 @@ import {
   Calendar,
   Check,
   CheckCircle2,
+  ChevronDown,
   ExternalLink,
   Loader2,
-  Mail,
   MapPin,
   MessageSquare,
   PenLine,
@@ -70,7 +71,8 @@ interface WizardUiCopy {
   stepLabels: [string, string, string];
   stepProgressLabel: string;
   tablistAriaLabel: string;
-  guestPresets: string[];
+  guestOptions: string[];
+  eventTypePlaceholder: string;
   continueBtn: string;
   backBtn: string;
   reviewBtn: string;
@@ -85,13 +87,19 @@ interface WizardUiCopy {
   summaryKicker: string;
   summaryTitle: string;
   summarySubtitle: string;
+  helpLabel: string;
+  helpWhatsApp: string;
+  helpCall: string;
+  newInquiryBtn: string;
   nameDisplayLabel: string;
   notesDisplayLabel: string;
   nextKicker: string;
   nextTitle: string;
+  menuBadge: string;
   menuTitle: string;
   menuDesc: string;
   menuBtn: string;
+  addressBadge: string;
   addressTitle: string;
   addressDesc: string;
   addressBtn: string;
@@ -107,10 +115,11 @@ interface WizardUiCopy {
 
 const UI_COPY: Record<Locale, WizardUiCopy> = {
   fr: {
-    stepLabels: ['01. Format & Date', '02. Coordonnées & Brief', '03. Envoi & Accès'],
+    stepLabels: ['01. Format & Date', '02. Coordonnées & Brief', '03. Confirmation'],
     stepProgressLabel: 'Étape',
     tablistAriaLabel: 'Étapes de demande événementielle',
-    guestPresets: ['8–12', '12–20', '20–35', '35–50+'],
+    guestOptions: ['10–15 personnes', '15–25 personnes', '25–40 personnes', '40–60 personnes', '60–100 personnes', '100+ personnes'],
+    eventTypePlaceholder: 'Ex : Repas d’affaires, Anniversaire, Mariage, Baptême...',
     continueBtn: 'Continuer',
     backBtn: 'Retour',
     reviewBtn: 'Envoyer ma demande',
@@ -122,34 +131,41 @@ const UI_COPY: Record<Locale, WizardUiCopy> = {
     companyOptionalLabel: 'Société (optionnel)',
     companyPlaceholder: 'Ex : Cabinet Horizon',
     emailPlaceholder: 'contact@entreprise.com',
-    summaryKicker: 'DEMANDE ENVOYÉE AVEC SUCCÈS',
-    summaryTitle: 'Votre demande sur mesure a bien été transmise',
+    summaryKicker: 'DEMANDE ENREGISTRÉE',
+    summaryTitle: 'Nous avons bien reçu votre demande !',
     summarySubtitle:
-      'Notre responsable événements a reçu votre dossier. Pour une réponse encore plus rapide, vous pouvez également échanger en un clic sur WhatsApp Direct ou par téléphone.',
+      'Notre équipe événementielle vous contactera dans les plus brefs délais avec une proposition personnalisée.',
+    helpLabel: 'Besoin d’un renseignement urgent ?',
+    helpWhatsApp: 'Écrire sur WhatsApp',
+    helpCall: 'Appeler le restaurant',
+    newInquiryBtn: 'Faire une autre demande',
     nameDisplayLabel: 'Contact / Société',
     notesDisplayLabel: 'Détails & souhaits',
     nextKicker: 'PRÉPARER VOTRE ÉVÉNEMENT',
-    nextTitle: 'Explorez le menu et réservez votre événement • Rue Jourdan 18',
-    menuTitle: 'Consulter toute la carte',
-    menuDesc: 'Seafood Boil, plateaux royaux, vins et champagnes pour vos invités.',
-    menuBtn: 'Voir le menu',
+    nextTitle: 'Explorez notre carte et notre emplacement • Rue Jourdan 18',
+    menuBadge: 'Spécialité Maison',
+    menuTitle: 'Découvrir toute la carte',
+    menuDesc: 'Plateaux royaux de fruits de mer, Seafood Boil, huîtres et champagnes pour vos invités.',
+    menuBtn: 'Voir le menu & les tarifs',
+    addressBadge: 'Saint-Gilles • Louise',
     addressTitle: 'Visiter Rue Jourdan 18',
-    addressDesc: 'Rue Jourdan 18, 1060 Saint-Gilles • Ouvert 7j/7 (12:00 – 23:00).',
+    addressDesc: 'Rue Jourdan 18, 1060 Saint-Gilles • À 2 min de l’Avenue Louise.',
     addressBtn: 'Adresse & accès',
-    mapsBtn: 'Google Maps',
+    mapsBtn: 'Ouvrir Google Maps',
     locationDisplayLabel: 'Format & Lieu',
     restaurantLocationName: 'Au Restaurant (Rue Jourdan 18)',
     offsiteLocationPrefix: 'Catering / Déplacement : ',
-    mobileBarSummaryLabel: 'Bar Mobil Pescobar',
+    mobileBarSummaryLabel: 'Bar Mobile Pescobar',
     mobileBarSelectedLabel: 'Inclus (Huîtres live, Prosecco & Cocktails)',
     mobileBarNotSelectedLabel: 'Non sélectionné',
     offsiteLocationRequiredError: 'Veuillez préciser la ville ou l’adresse de l’événement.',
   },
   nl: {
-    stepLabels: ['01. Formule & Datum', '02. Gegevens & Wensen', '03. Verzending & Adres'],
+    stepLabels: ['01. Formule & Datum', '02. Gegevens & Wensen', '03. Bevestiging'],
     stepProgressLabel: 'Stap',
     tablistAriaLabel: 'Stappen evenementaanvraag',
-    guestPresets: ['8–12', '12–20', '20–35', '35–50+'],
+    guestOptions: ['10–15 personen', '15–25 personen', '25–40 personen', '40–60 personen', '60–100 personen', '100+ personen'],
+    eventTypePlaceholder: 'Bijv. Zakendiner, Verjaardag, Huwelijk, Receptie...',
     continueBtn: 'Doorgaan',
     backBtn: 'Terug',
     reviewBtn: 'Aanvraag versturen',
@@ -161,21 +177,27 @@ const UI_COPY: Record<Locale, WizardUiCopy> = {
     companyOptionalLabel: 'Bedrijf (optioneel)',
     companyPlaceholder: 'Bijv. Horizon Partners',
     emailPlaceholder: 'contact@bedrijf.be',
-    summaryKicker: 'AANVRAAG VERZONDEN',
-    summaryTitle: 'Uw groepsaanvraag is goed ontvangen',
+    summaryKicker: 'AANVRAAG ONTVANGEN',
+    summaryTitle: 'Uw aanvraag is succesvol ontvangen!',
     summarySubtitle:
-      'Ons evenemententeam heeft uw aanvraag ontvangen. Voor een extra snelle opvolging kunt u ook rechtstreeks via WhatsApp of telefoon contact opnemen.',
+      'Ons evenemententeam neemt zo snel mogelijk contact met u op met een voorstel op maat.',
+    helpLabel: 'Dringende vraag of wijziging?',
+    helpWhatsApp: 'Stuur een WhatsApp',
+    helpCall: 'Bel het restaurant',
+    newInquiryBtn: 'Nog een aanvraag indienen',
     nameDisplayLabel: 'Contactpersoon / Bedrijf',
     notesDisplayLabel: 'Details & menuwensen',
     nextKicker: 'VOORBEREIDING',
-    nextTitle: 'Ontdek het menu en boek uw evenement • Rue Jourdan 18',
+    nextTitle: 'Ontdek ons menu en onze locatie • Rue Jourdan 18',
+    menuBadge: 'Huisspecialiteit',
     menuTitle: 'Menukaart bekijken',
-    menuDesc: 'Seafood Boil, koninklijke schotels, wijnen en champagnes voor uw gasten.',
-    menuBtn: 'Naar de kaart',
+    menuDesc: 'Koninklijke zeevruchtenschotels, Seafood Boil, oesters en champagnes voor uw gasten.',
+    menuBtn: 'Bekijk menu & prijzen',
+    addressBadge: 'Sint-Gillis • Louiza',
     addressTitle: 'Bezoek Rue Jourdan 18',
-    addressDesc: 'Rue Jourdan 18, 1060 Sint-Gillis • 7/7 geopend (12:00 – 23:00).',
+    addressDesc: 'Rue Jourdan 18, 1060 Sint-Gillis • Op 2 min van de Louizalaan.',
     addressBtn: 'Adres & route',
-    mapsBtn: 'Google Maps',
+    mapsBtn: 'Open Google Maps',
     locationDisplayLabel: 'Formule & Locatie',
     restaurantLocationName: 'In het Restaurant (Rue Jourdan 18)',
     offsiteLocationPrefix: 'Catering / Op verplaatsing: ',
@@ -185,10 +207,11 @@ const UI_COPY: Record<Locale, WizardUiCopy> = {
     offsiteLocationRequiredError: 'Gelieve de stad of locatie van het evenement op te geven.',
   },
   en: {
-    stepLabels: ['01. Event & Date', '02. Contact & Brief', '03. Send & Location'],
+    stepLabels: ['01. Event & Date', '02. Contact & Brief', '03. Confirmation'],
     stepProgressLabel: 'Step',
     tablistAriaLabel: 'Event inquiry steps',
-    guestPresets: ['8–12', '12–20', '20–35', '35–50+'],
+    guestOptions: ['10–15 guests', '15–25 guests', '25–40 guests', '40–60 guests', '60–100 guests', '100+ guests'],
+    eventTypePlaceholder: 'E.g. Corporate Dinner, Birthday, Wedding, Reception...',
     continueBtn: 'Continue',
     backBtn: 'Back',
     reviewBtn: 'Send Inquiry',
@@ -200,21 +223,27 @@ const UI_COPY: Record<Locale, WizardUiCopy> = {
     companyOptionalLabel: 'Company (optional)',
     companyPlaceholder: 'E.g. Horizon Group',
     emailPlaceholder: 'contact@company.com',
-    summaryKicker: 'INQUIRY SENT SUCCESSFULLY',
-    summaryTitle: 'Your bespoke group inquiry has been received',
+    summaryKicker: 'INQUIRY RECEIVED',
+    summaryTitle: 'Your inquiry has been received!',
     summarySubtitle:
-      'Our events coordinator has received your details. For immediate assistance, you can also reach us directly via WhatsApp or phone below.',
+      'Our events coordinator will contact you shortly with a tailored proposal.',
+    helpLabel: 'Need immediate assistance?',
+    helpWhatsApp: 'Message on WhatsApp',
+    helpCall: 'Call restaurant',
+    newInquiryBtn: 'Submit another inquiry',
     nameDisplayLabel: 'Contact / Company',
     notesDisplayLabel: 'Notes & preferences',
     nextKicker: 'PLAN YOUR GATHERING',
-    nextTitle: 'Explore the Menu & Book Your Event • Rue Jourdan 18',
+    nextTitle: 'Explore our Menu & Location • Rue Jourdan 18',
+    menuBadge: 'House Specialty',
     menuTitle: 'Browse the Full Menu',
-    menuDesc: 'Explore Seafood Boil pots, signature platters, wines and champagne options.',
-    menuBtn: 'View Menu',
+    menuDesc: 'Explore Seafood Boil pots, royal platters, fresh oysters, and champagne options.',
+    menuBtn: 'View Menu & Prices',
+    addressBadge: 'Saint-Gilles • Louise',
     addressTitle: 'Visit Rue Jourdan 18',
-    addressDesc: 'Rue Jourdan 18, 1060 Saint-Gilles • Open daily 12:00 – 23:00.',
+    addressDesc: 'Rue Jourdan 18, 1060 Saint-Gilles • 2 min from Avenue Louise.',
     addressBtn: 'Address & Access',
-    mapsBtn: 'Google Maps',
+    mapsBtn: 'Open Google Maps',
     locationDisplayLabel: 'Format & Location',
     restaurantLocationName: 'At the Restaurant (Rue Jourdan 18)',
     offsiteLocationPrefix: 'Catering & Mobile Service: ',
@@ -224,10 +253,11 @@ const UI_COPY: Record<Locale, WizardUiCopy> = {
     offsiteLocationRequiredError: 'Please specify the event city or venue address.',
   },
   ro: {
-    stepLabels: ['01. Format & Dată', '02. Contact & Detalii', '03. Trimitere & Acces'],
+    stepLabels: ['01. Format & Dată', '02. Contact & Detalii', '03. Confirmare'],
     stepProgressLabel: 'Pasul',
     tablistAriaLabel: 'Pașii solicitării de eveniment',
-    guestPresets: ['8–12', '12–20', '20–35', '35–50+'],
+    guestOptions: ['10–15 persoane', '15–25 persoane', '25–40 persoane', '40–60 persoane', '60–100 persoane', '100+ persoane'],
+    eventTypePlaceholder: 'Ex: Masă corporate, Aniversare, Nuntă, Botez, Petrecere...',
     continueBtn: 'Continuă',
     backBtn: 'Înapoi',
     reviewBtn: 'Trimite solicitarea',
@@ -239,21 +269,27 @@ const UI_COPY: Record<Locale, WizardUiCopy> = {
     companyOptionalLabel: 'Companie (opțional)',
     companyPlaceholder: 'Ex: Horizon Partners',
     emailPlaceholder: 'contact@companie.com',
-    summaryKicker: 'SOLICITARE TRIMISĂ CU SUCCES',
-    summaryTitle: 'Cererea dumneavoastră a fost înregistrată',
+    summaryKicker: 'SOLICITARE ÎNREGISTRATĂ',
+    summaryTitle: 'Solicitarea dumneavoastră a fost înregistrată!',
     summarySubtitle:
-      'Echipa noastră a primit toate detaliile evenimentului și vă va răspunde în cel mai scurt timp. Pentru urgențe, ne puteți scrie direct pe WhatsApp sau telefonic mai jos.',
+      'Echipa noastră de evenimente vă va contacta în cel mai scurt timp cu o ofertă personalizată.',
+    helpLabel: 'Aveți o întrebare urgentă?',
+    helpWhatsApp: 'Scrie pe WhatsApp',
+    helpCall: 'Sună restaurantul',
+    newInquiryBtn: 'Trimite o altă solicitare',
     nameDisplayLabel: 'Nume / Companie',
     notesDisplayLabel: 'Detalii & preferințe',
     nextKicker: 'PREGĂTEȘTE EVENIMENTUL',
-    nextTitle: 'Descoperă meniul și rezervă evenimentul • Rue Jourdan 18',
+    nextTitle: 'Descoperă meniul și locația noastră • Rue Jourdan 18',
+    menuBadge: 'Specialitatea Casei',
     menuTitle: 'Descoperă Meniul Complet',
-    menuDesc: 'Seafood Boil, platouri regale, vinuri și șampanii pentru invitații tăi.',
-    menuBtn: 'Vezi Meniul',
+    menuDesc: 'Platouri regale cu fructe de mare, Seafood Boil, stridii și șampanii pentru invitați.',
+    menuBtn: 'Vezi Meniul & Prețurile',
+    addressBadge: 'Saint-Gilles • Louise',
     addressTitle: 'Vizitează Rue Jourdan 18',
-    addressDesc: 'Rue Jourdan 18, 1060 Saint-Gilles • Deschis zilnic 12:00 – 23:00.',
+    addressDesc: 'Rue Jourdan 18, 1060 Saint-Gilles • La 2 min de Avenue Louise.',
     addressBtn: 'Adresă & acces',
-    mapsBtn: 'Google Maps',
+    mapsBtn: 'Deschide Google Maps',
     locationDisplayLabel: 'Format & Locație',
     restaurantLocationName: 'La Restaurant (Rue Jourdan 18)',
     offsiteLocationPrefix: 'Catering & Ne deplasăm noi: ',
@@ -277,9 +313,9 @@ export function PrivateEventsWizard({
   const [locationType, setLocationType] = useState<'restaurant' | 'offsite'>('restaurant');
   const [offsiteLocation, setOffsiteLocation] = useState<string>('');
   const [withMobileBar, setWithMobileBar] = useState<boolean>(false);
-  const [eventType, setEventType] = useState<string>(copy.eventTypes[0]);
+  const [eventType, setEventType] = useState<string>('');
   const [date, setDate] = useState<string>('');
-  const [guests, setGuests] = useState<string>('12–20');
+  const [guests, setGuests] = useState<string>(ui.guestOptions[1] || '15–25');
   const [firstName, setFirstName] = useState<string>('');
   const [lastName, setLastName] = useState<string>('');
   const [company, setCompany] = useState<string>('');
@@ -291,6 +327,9 @@ export function PrivateEventsWizard({
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [hasSubmitted, setHasSubmitted] = useState<boolean>(false);
+
+  const eventTypeInvalid = !eventType.trim();
+  const eventTypeMissing = showStep1Errors && eventTypeInvalid;
 
   const guestsInvalid = !guests.trim();
   const guestsMissing = showStep1Errors && guestsInvalid;
@@ -310,6 +349,7 @@ export function PrivateEventsWizard({
 
   const step1ValidationFields = () => [
     { id: 'pe-offsite-location', invalid: offsiteLocationInvalid },
+    { id: 'pe-event-type', invalid: eventTypeInvalid },
     { id: 'pe-guests', invalid: guestsInvalid },
   ];
 
@@ -365,7 +405,7 @@ export function PrivateEventsWizard({
   };
 
   const handleStep1Next = () => {
-    if (guestsInvalid || offsiteLocationInvalid) {
+    if (eventTypeInvalid || guestsInvalid || offsiteLocationInvalid) {
       setShowStep1Errors(true);
       focusFirstInvalidField(step1ValidationFields());
       return;
@@ -447,7 +487,7 @@ export function PrivateEventsWizard({
       goToStep(1);
       return;
     }
-    if (guestsInvalid || offsiteLocationInvalid) {
+    if (eventTypeInvalid || guestsInvalid || offsiteLocationInvalid) {
       setStep(1);
       setShowStep1Errors(true);
       setTimeout(
@@ -654,30 +694,38 @@ export function PrivateEventsWizard({
             )}
           </div>
 
-          {/* 2. Event Format Cards */}
+          {/* 2. Event Type Text Input */}
           <div>
-            <label className="mb-2.5 block text-xs font-bold tracking-[0.12em] uppercase text-[#B8C7DC]">
-              {copy.eventTypeLabel}
+            <label
+              htmlFor="pe-event-type"
+              className={`mb-2 flex items-center gap-2 text-xs font-bold tracking-[0.12em] uppercase transition-colors ${getFieldLabelClass(
+                eventTypeMissing
+              )}`}
+            >
+              <Sparkles
+                className={`h-3.5 w-3.5 ${
+                  eventTypeMissing ? 'text-rose-400' : 'text-[#C8A96A]'
+                }`}
+              />
+              <span>{copy.eventTypeLabel}</span>
             </label>
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              {copy.eventTypes.map((typeOption) => {
-                const active = eventType === typeOption;
-                return (
-                  <button
-                    key={typeOption}
-                    type="button"
-                    onClick={() => setEventType(typeOption)}
-                    className={`min-h-[52px] rounded-xl border px-4 py-3 text-left text-xs font-bold transition-all sm:text-sm ${
-                      active
-                        ? 'border-[#C8A96A] bg-[#C8A96A] text-[#070D17] shadow-md'
-                        : 'border-white/15 bg-[#070D17] text-white hover:border-[#C8A96A]/50'
-                    }`}
-                  >
-                    {typeOption}
-                  </button>
-                );
-              })}
-            </div>
+            <input
+              id="pe-event-type"
+              type="text"
+              required
+              aria-invalid={eventTypeMissing}
+              value={eventType}
+              onChange={(e) => setEventType(e.target.value)}
+              placeholder={ui.eventTypePlaceholder}
+              className={`h-11 sm:h-12 w-full rounded-xl border px-3.5 text-sm text-white placeholder:text-[#B8C7DC]/40 transition-colors focus:outline-none ${getFieldBorderClass(
+                eventTypeMissing
+              )}`}
+            />
+            {eventTypeMissing && (
+              <p className="mt-1.5 text-xs font-medium text-rose-400">
+                {REQUIRED_FIELD_ERROR[locale]}
+              </p>
+            )}
           </div>
 
           {/* 3. Bar Mobil Pescobar (Mobile Oyster & Cocktail Bar) Interactive Option */}
@@ -692,31 +740,33 @@ export function PrivateEventsWizard({
                 setWithMobileBar(!withMobileBar);
               }
             }}
-            className={`group relative cursor-pointer select-none rounded-xl border p-4 transition-all ${
+            className={`group relative cursor-pointer select-none overflow-hidden rounded-2xl border p-3.5 sm:p-4 transition-all ${
               withMobileBar
-                ? 'border-[#C8A96A] bg-gradient-to-r from-[#0C1524] via-[#162238] to-[#0C1524] shadow-lg shadow-[#C8A96A]/10 ring-1 ring-[#C8A96A]'
-                : 'border-white/15 bg-[#070D17] hover:border-[#C8A96A]/60'
+                ? 'border-[#C8A96A] bg-gradient-to-r from-[#0C1524] via-[#16243B] to-[#0C1524] shadow-lg shadow-[#C8A96A]/10 ring-1 ring-[#C8A96A]'
+                : 'border-white/15 bg-[#070D17] hover:border-[#C8A96A]/55'
             }`}
           >
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-start gap-3">
-                <div
-                  className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors ${
-                    withMobileBar
-                      ? 'bg-[#C8A96A] text-[#070D17]'
-                      : 'bg-[#C8A96A]/10 text-[#DFC286] group-hover:bg-[#C8A96A]/20'
-                  }`}
-                >
-                  <Wine className="h-4 w-4" />
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="relative h-14 w-14 sm:h-16 sm:w-16 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-[#0C1524]">
+                  <Image
+                    src="/images/cocktails-wine.jpg"
+                    alt={copy.mobileBarTitle}
+                    fill
+                    sizes="64px"
+                    className="object-cover"
+                  />
+                  <div className="absolute inset-0 bg-[#070D17]/25" />
                 </div>
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-xs font-bold text-white sm:text-sm">
-                      {copy.mobileBarTitle}
-                    </h3>
-                    <span className="rounded-full bg-[#C8A96A]/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#DFC286]">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#C8A96A]/20 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#DFC286]">
+                      <Wine className="h-3 w-3" />
                       {copy.mobileBarBadge}
                     </span>
+                    <h3 className="text-xs font-extrabold text-white sm:text-sm">
+                      {copy.mobileBarTitle}
+                    </h3>
                   </div>
                   <p className="mt-1 text-xs leading-relaxed text-[#B8C7DC]">
                     {copy.mobileBarDesc}
@@ -728,7 +778,7 @@ export function PrivateEventsWizard({
                 className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border transition-all ${
                   withMobileBar
                     ? 'border-[#C8A96A] bg-[#C8A96A] text-[#070D17]'
-                    : 'border-white/20 bg-white/5 text-transparent'
+                    : 'border-white/25 bg-white/5 text-transparent'
                 }`}
               >
                 <Check className="h-3.5 w-3.5 stroke-[3]" />
@@ -736,8 +786,8 @@ export function PrivateEventsWizard({
             </div>
           </div>
 
-          {/* 4. Guest Count + Preferred Date */}
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-12">
+          {/* 4. Guest Count Dropdown + Preferred Date */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-12">
             <div className="sm:col-span-7">
               <label
                 htmlFor="pe-guests"
@@ -752,33 +802,24 @@ export function PrivateEventsWizard({
                 />
                 <span>{copy.guestsLabel}</span>
               </label>
-              <div className="mb-2 grid grid-cols-4 gap-2">
-                {ui.guestPresets.map((preset) => (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => setGuests(preset)}
-                    className={`h-10 rounded-xl border text-xs font-bold tabular-nums transition-all ${
-                      guests === preset
-                        ? 'border-[#C8A96A] bg-[#C8A96A] text-[#070D17]'
-                        : 'border-white/15 bg-[#070D17] text-[#B8C7DC] hover:border-[#C8A96A]/50 hover:text-white'
-                    }`}
-                  >
-                    {preset}
-                  </button>
-                ))}
+              <div className="relative">
+                <select
+                  id="pe-guests"
+                  aria-invalid={guestsMissing}
+                  value={guests}
+                  onChange={(e) => setGuests(e.target.value)}
+                  className={`h-11 sm:h-12 w-full appearance-none rounded-xl border bg-[#070D17] pl-3.5 pr-10 text-sm font-medium text-white transition-colors focus:outline-none cursor-pointer ${getFieldBorderClass(
+                    guestsMissing
+                  )}`}
+                >
+                  {ui.guestOptions.map((opt) => (
+                    <option key={opt} value={opt} className="bg-[#0C1524] text-white">
+                      {opt}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#C8A96A]" />
               </div>
-              <input
-                id="pe-guests"
-                type="text"
-                aria-invalid={guestsMissing}
-                value={guests}
-                onChange={(e) => setGuests(e.target.value)}
-                placeholder={copy.guestsPlaceholder}
-                className={`h-11 w-full rounded-xl border px-3.5 text-sm font-medium tabular-nums text-white placeholder:text-[#B8C7DC]/40 transition-colors focus:outline-none ${getFieldBorderClass(
-                  guestsMissing
-                )}`}
-              />
               {guestsMissing && (
                 <p className="mt-1.5 text-xs font-medium text-rose-400">
                   {REQUIRED_FIELD_ERROR[locale]}
@@ -1054,179 +1095,268 @@ export function PrivateEventsWizard({
         </form>
       )}
 
-      {/* STEP 3: Send & Final CTAs to Menu & Address */}
+      {/* STEP 3: Luxury Confirmation Pass (No extra confirmation needed) */}
       {step === 3 && (
         <div className="relative z-10 space-y-6">
-          <div className="relative overflow-hidden rounded-2xl border border-[#C8A96A]/40 bg-[#070D17] p-6 sm:p-8">
-            <OctopusCornerTentacles position="bottom-right" className="opacity-30" />
+          <div className="relative overflow-hidden rounded-3xl border border-[#C8A96A]/35 bg-gradient-to-b from-[#0E1A2C] via-[#09111E] to-[#050912] p-5 sm:p-8 md:p-10 shadow-2xl">
+            <OctopusCornerTentacles position="bottom-right" className="opacity-20 pointer-events-none" />
 
-            <div className="relative z-10 flex flex-col justify-between gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-start">
-              <div className="flex items-start gap-3.5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#C8A96A]/15 text-[#C8A96A]">
-                  <CheckCircle2 className="h-5 w-5" />
-                </div>
-                <div>
-                  <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#C8A96A]">
-                    {ui.summaryKicker}
-                  </span>
-                  <h3 className="mt-1 text-xl font-extrabold text-white sm:text-2xl">
-                    {ui.summaryTitle}
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#B8C7DC] sm:text-sm">
-                    {ui.summarySubtitle}
-                  </p>
-                </div>
+            {/* Confirmed Header with Glowing Badge */}
+            <div className="relative z-10 flex flex-col items-center text-center pb-6 sm:pb-8 border-b border-white/10">
+              <div className="relative flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-emerald-500/20 via-[#C8A96A]/20 to-transparent border border-emerald-400/40 text-emerald-400 shadow-[0_0_35px_rgba(16,185,129,0.25)]">
+                <CheckCircle2 className="h-8 w-8 sm:h-10 sm:w-10 text-emerald-400 animate-in zoom-in-50 duration-300" />
+                <span className="absolute -top-1 -right-1 flex h-4 w-4">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-4 w-4 bg-emerald-500"></span>
+                </span>
               </div>
 
-              <button
-                type="button"
-                onClick={() => goToStep(2)}
-                className="self-start rounded-lg border border-white/15 bg-[#0C1524] px-3 py-1.5 text-xs font-bold text-[#DFC286] hover:border-[#C8A96A]"
-              >
-                {ui.editBtn}
-              </button>
+              <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-1 text-[11px] font-bold tracking-[0.2em] uppercase text-emerald-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                <span>{ui.summaryKicker}</span>
+              </div>
+
+              <h3 className="mt-2 text-2xl font-black text-white sm:text-3xl tracking-tight">
+                {ui.summaryTitle}
+              </h3>
+              <p className="mt-2 text-xs sm:text-sm leading-relaxed text-[#B8C7DC] max-w-xl">
+                {ui.summarySubtitle}
+              </p>
             </div>
 
-            <div className="relative z-10 mt-5 grid grid-cols-1 gap-3 rounded-xl border border-white/10 bg-[#0C1524] p-4 text-xs sm:grid-cols-2 lg:grid-cols-4">
+            {/* Event Summary Grid */}
+            <div className="relative z-10 mt-5 grid grid-cols-1 gap-4 rounded-xl border border-white/10 bg-[#0C1524] p-4 text-xs sm:grid-cols-2 lg:grid-cols-4">
               <div>
                 <span className="text-[#B8C7DC]">{copy.eventTypeLabel}</span>
-                <p className="mt-1 font-bold text-[#DFC286]">{eventType}</p>
+                <p className="mt-1 text-sm font-extrabold text-[#DFC286]">{eventType}</p>
               </div>
               <div>
                 <span className="text-[#B8C7DC]">{ui.locationDisplayLabel}</span>
-                <p className="mt-1 font-bold text-white">
+                <p className="mt-1 text-sm font-bold text-white">
                   {locationType === 'restaurant'
                     ? ui.restaurantLocationName
                     : `${ui.offsiteLocationPrefix}${offsiteLocation || '—'}`}
                 </p>
                 {withMobileBar && (
-                  <p className="mt-0.5 font-semibold text-[#DFC286]">
-                    + {ui.mobileBarSummaryLabel}
+                  <p className="mt-1 inline-flex items-center gap-1 rounded-md bg-[#C8A96A]/15 px-2 py-0.5 text-[11px] font-bold text-[#DFC286]">
+                    <Wine className="h-3 w-3" />
+                    {ui.mobileBarSummaryLabel}
                   </p>
                 )}
               </div>
               <div>
                 <span className="text-[#B8C7DC]">{copy.guestsLabel}</span>
-                <p className="mt-1 font-bold tabular-nums text-white">
-                  {guests || '12'} {date ? `• ${date}` : ''}
+                <p className="mt-1 text-sm font-bold tabular-nums text-white">
+                  {guests} {date ? `• ${date}` : ''}
                 </p>
               </div>
               <div>
                 <span className="text-[#B8C7DC]">{ui.nameDisplayLabel}</span>
-                <p className="mt-1 font-bold text-white">
-                  {contactDisplay || '—'} {phone ? `• ${phone}` : ''}
+                <p className="mt-1 text-sm font-bold text-white">
+                  {contactDisplay || '—'}
                 </p>
+                {phone && <p className="text-xs text-[#DFC286] tabular-nums mt-0.5">{phone}</p>}
               </div>
             </div>
 
             {message.trim() && (
-              <div className="relative z-10 mt-3 rounded-xl border border-[#C8A96A]/25 bg-[#0C1524] p-4 text-xs">
-                <span className="font-bold uppercase tracking-wider text-[#C8A96A]">
+              <div className="relative z-10 mt-3.5 rounded-xl border border-white/10 bg-[#070D17]/70 p-3.5 text-xs">
+                <span className="font-bold uppercase tracking-wider text-[10px] text-[#C8A96A]">
                   {ui.notesDisplayLabel}
                 </span>
-                <p className="mt-1 whitespace-pre-line text-sm text-white/90">
+                <p className="mt-1 whitespace-pre-line text-xs italic text-white/90">
                   “{message.trim()}”
                 </p>
               </div>
             )}
 
-            <p className="relative z-10 mt-4 text-xs text-[#B8C7DC]">
-              {copy.directNote}
-            </p>
-
-            {/* Primary Send Actions */}
-            <div className="relative z-10 mt-5 flex flex-col gap-3 sm:flex-row">
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[52px] w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#C8A96A] px-6 py-3.5 text-xs font-bold tracking-wider uppercase text-[#070D17] transition-colors hover:bg-[#DFC286] sm:w-auto sm:flex-1"
-              >
-                <MessageSquare className="h-4 w-4" />
-                <span>{copy.sendWhatsappCta}</span>
-              </a>
-
-              <a
-                href={mailtoUrl}
-                className="inline-flex min-h-[52px] w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-[#C8A96A]/45 bg-[#0C1524] px-6 py-3.5 text-xs font-bold tracking-wider uppercase text-[#DFC286] transition-colors hover:border-[#C8A96A] sm:w-auto sm:flex-1"
-              >
-                <Mail className="h-4 w-4" />
-                <span>{copy.sendEmailCta}</span>
-              </a>
-
-              <a
-                href={`tel:${SITE_CONFIG.phoneRaw}`}
-                className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl border border-white/15 bg-[#0C1524] px-5 py-3.5 text-xs font-bold tabular-nums text-white transition-colors hover:border-[#C8A96A]"
-              >
-                <Phone className="h-4 w-4 text-[#C8A96A]" />
-                <span>{SITE_CONFIG.phone}</span>
-              </a>
+            {/* Discreet Urgent Support Row */}
+            <div className="relative z-10 mt-5 flex flex-wrap items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#0C1524]/40 px-4 py-2.5 text-xs text-[#8E9EB5]">
+              <span>{ui.helpLabel}</span>
+              <div className="flex items-center gap-2">
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold text-emerald-400 hover:text-emerald-300 underline underline-offset-2 flex items-center gap-1"
+                >
+                  <MessageSquare className="h-3 w-3" />
+                  <span>{ui.helpWhatsApp}</span>
+                </a>
+                <span>•</span>
+                <a
+                  href={`tel:${SITE_CONFIG.phoneRaw}`}
+                  className="font-bold text-[#DFC286] hover:text-white underline underline-offset-2 flex items-center gap-1"
+                >
+                  <Phone className="h-3 w-3" />
+                  <span>{ui.helpCall}</span>
+                </a>
+              </div>
             </div>
 
-            {/* Final Step Useful CTAs: Menu & Address / Directions */}
+            {/* Luxury Pre-Event Discovery Cards: Menu & Google Maps */}
             <div className="relative z-10 mt-7 border-t border-white/10 pt-6">
-              <div className="mb-3 flex flex-wrap items-center gap-2">
+              <div className="mb-4 flex flex-wrap items-center gap-2">
                 <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#C8A96A]">
                   {ui.nextKicker}
                 </span>
-                <span className="text-xs text-[#B8C7DC]">— {ui.nextTitle}</span>
+                <span className="text-xs font-medium text-[#B8C7DC]">
+                  — {ui.nextTitle}
+                </span>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {/* CTA 1: Appetizing Seafood Showcase & Menu */}
                 <Link
                   href={`/${locale}/menu`}
-                  className="group flex flex-col justify-between rounded-xl border border-[#C8A96A]/35 bg-[#0C1524] p-4 transition-all hover:border-[#C8A96A]"
+                  className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#C8A96A]/40 bg-[#0C1524] transition-all duration-300 hover:border-[#C8A96A] hover:shadow-2xl hover:shadow-[#C8A96A]/10 active:scale-[0.995]"
                 >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#C8A96A]/15 text-[#DFC286]">
-                        <UtensilsCrossed className="h-4 w-4" />
+                  <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-[#070D17]">
+                    <Image
+                      src="/images/catalog/topul-de-pe-lume-platter-2-person.jpg"
+                      alt="Pescobar Seafood Signature Platter"
+                      fill
+                      sizes="(max-width: 640px) 100vw, 50vw"
+                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0C1524] via-[#0C1524]/35 to-transparent" />
+                    <div className="absolute inset-0 bg-black/10 transition-colors duration-300 group-hover:bg-transparent" />
+
+                    <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 rounded-full border border-[#DFC286]/40 bg-[#070D17]/85 px-3 py-1 backdrop-blur-md shadow-lg">
+                      <Sparkles className="h-3 w-3 text-[#DFC286]" />
+                      <span className="text-[10px] font-black tracking-widest uppercase text-[#DFC286]">
+                        {ui.menuBadge}
                       </span>
-                      <ArrowRight className="h-4 w-4 text-[#C8A96A] transition-transform group-hover:translate-x-1" />
                     </div>
-                    <h4 className="mt-3 text-sm font-extrabold text-white">
-                      {ui.menuTitle}
-                    </h4>
-                    <p className="mt-1 text-xs leading-relaxed text-[#B8C7DC]">
-                      {ui.menuDesc}
-                    </p>
+
+                    <div className="absolute top-3 right-3 z-10 flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-[#070D17]/80 text-white/90 backdrop-blur-md transition-all duration-300 group-hover:border-[#C8A96A] group-hover:bg-[#C8A96A] group-hover:text-[#070D17]">
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+                    </div>
                   </div>
-                  <span className="mt-3 text-xs font-bold tracking-wider uppercase text-[#DFC286]">
-                    {ui.menuBtn} →
-                  </span>
+
+                  <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#C8A96A]/15 text-[#DFC286] ring-1 ring-[#C8A96A]/30">
+                          <UtensilsCrossed className="h-3.5 w-3.5" />
+                        </span>
+                        <h4 className="text-sm sm:text-base font-extrabold text-white group-hover:text-[#DFC286] transition-colors">
+                          {ui.menuTitle}
+                        </h4>
+                      </div>
+                      <p className="mt-2 text-xs leading-relaxed text-[#B8C7DC]">
+                        {ui.menuDesc}
+                      </p>
+                    </div>
+
+                    <div className="mt-4 pt-3 border-t border-white/10">
+                      <span className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#C8A96A]/50 bg-gradient-to-r from-[#C8A96A]/20 via-[#DFC286]/25 to-[#C8A96A]/20 px-4 py-2.5 text-xs font-black tracking-wide uppercase text-[#DFC286] shadow-sm transition-all duration-300 group-hover:border-[#C8A96A] group-hover:bg-gradient-to-r group-hover:from-[#C8A96A] group-hover:to-[#DFC286] group-hover:text-[#070D17]">
+                        <span>{ui.menuBtn}</span>
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+                      </span>
+                    </div>
+                  </div>
                 </Link>
 
-                <div className="flex flex-col justify-between rounded-xl border border-white/15 bg-[#0C1524] p-4">
-                  <div>
-                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#C8A96A]/15 text-[#DFC286]">
-                      <MapPin className="h-4 w-4" />
-                    </span>
-                    <h4 className="mt-3 text-sm font-extrabold text-white">
-                      {ui.addressTitle}
-                    </h4>
-                    <p className="mt-1 text-xs leading-relaxed text-[#B8C7DC]">
-                      {ui.addressDesc}
-                    </p>
-                  </div>
-                  <div className="mt-3 flex flex-wrap items-center gap-3">
-                    <Link
-                      href={`/${locale}/contact`}
-                      className="text-xs font-bold tracking-wider uppercase text-[#DFC286] hover:text-white"
-                    >
-                      {ui.addressBtn} →
-                    </Link>
+                {/* CTA 2: Restaurant Location & Google Maps */}
+                <div className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-[#0C1524] transition-all duration-300 hover:border-white/30 hover:shadow-2xl active:scale-[0.995]">
+                  <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-[#070D17]">
+                    <Image
+                      src="/images/pescobar-storefront-bruxelles.jpg"
+                      alt="Pescobar Seafood Restaurant Bruxelles"
+                      fill
+                      sizes="(max-width: 640px) 100vw, 50vw"
+                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0C1524] via-[#0C1524]/40 to-transparent" />
+                    <div className="absolute inset-0 bg-black/10 transition-colors duration-300 group-hover:bg-transparent" />
+
+                    <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 rounded-full border border-white/20 bg-[#070D17]/85 px-3 py-1 backdrop-blur-md shadow-lg">
+                      <MapPin className="h-3 w-3 text-[#DFC286]" />
+                      <span className="text-[10px] font-black tracking-widest uppercase text-white/90">
+                        {ui.addressBadge}
+                      </span>
+                    </div>
+
                     <a
                       href={SITE_CONFIG.address.googleMapsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-white/80 hover:text-[#DFC286]"
+                      className="absolute top-3 right-3 z-10 flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-[#070D17]/85 text-white/90 backdrop-blur-md transition-all duration-300 hover:border-[#C8A96A] hover:bg-[#C8A96A] hover:text-[#070D17]"
+                      aria-label={ui.mapsBtn}
                     >
-                      <span>{ui.mapsBtn}</span>
-                      <ExternalLink className="h-3 w-3" />
+                      <ExternalLink className="h-3.5 w-3.5" />
                     </a>
+
+                    <div className="absolute bottom-2.5 left-3 z-10">
+                      <span className="text-[11px] font-medium text-white/80 drop-shadow-md">
+                        Rue Jourdan 18 • Louise
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#C8A96A]/15 text-[#DFC286] ring-1 ring-[#C8A96A]/30">
+                          <MapPin className="h-3.5 w-3.5" />
+                        </span>
+                        <h4 className="text-sm sm:text-base font-extrabold text-white">
+                          {ui.addressTitle}
+                        </h4>
+                      </div>
+                      <p className="mt-2 text-xs leading-relaxed text-[#B8C7DC]">
+                        {ui.addressDesc}
+                      </p>
+                    </div>
+
+                    <div className="mt-4 pt-3 border-t border-white/10 grid grid-cols-2 gap-2">
+                      <Link
+                        href={`/${locale}/contact`}
+                        className="flex items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/5 px-3 py-2.5 text-center text-xs font-bold text-white transition-all duration-200 hover:border-[#C8A96A] hover:bg-[#101C30] hover:text-[#DFC286]"
+                      >
+                        <span>{ui.addressBtn}</span>
+                        <ArrowRight className="h-3 w-3" />
+                      </Link>
+                      <a
+                        href={SITE_CONFIG.address.googleMapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-center gap-1.5 rounded-xl border border-[#C8A96A]/40 bg-[#C8A96A]/10 px-3 py-2.5 text-center text-xs font-bold text-[#DFC286] transition-all duration-200 hover:border-[#C8A96A] hover:bg-[#C8A96A]/25 hover:text-white"
+                      >
+                        <span>{ui.mapsBtn}</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </div>
                   </div>
                 </div>
               </div>
+            </div>
+
+            <div className="relative z-10 mt-6 flex justify-center border-t border-white/10 pt-4">
+              <button
+                type="button"
+                onClick={() => {
+                  setEventType('');
+                  setOffsiteLocation('');
+                  setWithMobileBar(false);
+                  setGuests(ui.guestOptions[1] || '15–25');
+                  setDate('');
+                  setFirstName('');
+                  setLastName('');
+                  setCompany('');
+                  setPhone('');
+                  setEmail('');
+                  setMessage('');
+                  setHasSubmitted(false);
+                  setSubmitError(null);
+                  goToStep(1);
+                }}
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#8E9EB5] transition-colors hover:text-[#DFC286]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>{ui.newInquiryBtn}</span>
+              </button>
             </div>
           </div>
         </div>
