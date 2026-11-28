@@ -10,6 +10,7 @@ import {
   Check,
   CheckCircle2,
   ExternalLink,
+  Loader2,
   Mail,
   MapPin,
   MessageSquare,
@@ -112,7 +113,7 @@ const UI_COPY: Record<Locale, WizardUiCopy> = {
     guestPresets: ['8–12', '12–20', '20–35', '35–50+'],
     continueBtn: 'Continuer',
     backBtn: 'Retour',
-    reviewBtn: 'Vérifier la demande',
+    reviewBtn: 'Envoyer ma demande',
     editBtn: 'Modifier',
     firstNameLabel: 'Prénom',
     firstNamePlaceholder: 'Ex : Jean',
@@ -121,10 +122,10 @@ const UI_COPY: Record<Locale, WizardUiCopy> = {
     companyOptionalLabel: 'Société (optionnel)',
     companyPlaceholder: 'Ex : Cabinet Horizon',
     emailPlaceholder: 'contact@entreprise.com',
-    summaryKicker: 'DOSSIER ÉVÉNEMENT PRÊT',
-    summaryTitle: 'Votre demande sur mesure est prête',
+    summaryKicker: 'DEMANDE ENVOYÉE AVEC SUCCÈS',
+    summaryTitle: 'Votre demande sur mesure a bien été transmise',
     summarySubtitle:
-      'Envoyez-la en un clic sur WhatsApp Direct ou par e-mail officiel pour recevoir notre proposition personnalisée.',
+      'Notre responsable événements a reçu votre dossier. Pour une réponse encore plus rapide, vous pouvez également échanger en un clic sur WhatsApp Direct ou par téléphone.',
     nameDisplayLabel: 'Contact / Société',
     notesDisplayLabel: 'Détails & souhaits',
     nextKicker: 'PRÉPARER VOTRE ÉVÉNEMENT',
@@ -151,7 +152,7 @@ const UI_COPY: Record<Locale, WizardUiCopy> = {
     guestPresets: ['8–12', '12–20', '20–35', '35–50+'],
     continueBtn: 'Doorgaan',
     backBtn: 'Terug',
-    reviewBtn: 'Aanvraag nakijken',
+    reviewBtn: 'Aanvraag versturen',
     editBtn: 'Wijzigen',
     firstNameLabel: 'Voornaam',
     firstNamePlaceholder: 'Bijv. Jan',
@@ -160,10 +161,10 @@ const UI_COPY: Record<Locale, WizardUiCopy> = {
     companyOptionalLabel: 'Bedrijf (optioneel)',
     companyPlaceholder: 'Bijv. Horizon Partners',
     emailPlaceholder: 'contact@bedrijf.be',
-    summaryKicker: 'AANVRAAG KLAAR',
-    summaryTitle: 'Uw groepsaanvraag is voorbereid',
+    summaryKicker: 'AANVRAAG VERZONDEN',
+    summaryTitle: 'Uw groepsaanvraag is goed ontvangen',
     summarySubtitle:
-      'Verstuur uw aanvraag in één klik via WhatsApp of e-mail en ontvang snel een voorstel op maat.',
+      'Ons evenemententeam heeft uw aanvraag ontvangen. Voor een extra snelle opvolging kunt u ook rechtstreeks via WhatsApp of telefoon contact opnemen.',
     nameDisplayLabel: 'Contactpersoon / Bedrijf',
     notesDisplayLabel: 'Details & menuwensen',
     nextKicker: 'VOORBEREIDING',
@@ -190,7 +191,7 @@ const UI_COPY: Record<Locale, WizardUiCopy> = {
     guestPresets: ['8–12', '12–20', '20–35', '35–50+'],
     continueBtn: 'Continue',
     backBtn: 'Back',
-    reviewBtn: 'Review inquiry',
+    reviewBtn: 'Send Inquiry',
     editBtn: 'Edit',
     firstNameLabel: 'First Name',
     firstNamePlaceholder: 'E.g. John',
@@ -199,10 +200,10 @@ const UI_COPY: Record<Locale, WizardUiCopy> = {
     companyOptionalLabel: 'Company (optional)',
     companyPlaceholder: 'E.g. Horizon Group',
     emailPlaceholder: 'contact@company.com',
-    summaryKicker: 'EVENT BRIEF READY',
-    summaryTitle: 'Your bespoke group inquiry is ready',
+    summaryKicker: 'INQUIRY SENT SUCCESSFULLY',
+    summaryTitle: 'Your bespoke group inquiry has been received',
     summarySubtitle:
-      'Send your brief directly via WhatsApp or official email to receive a tailored proposal.',
+      'Our events coordinator has received your details. For immediate assistance, you can also reach us directly via WhatsApp or phone below.',
     nameDisplayLabel: 'Contact / Company',
     notesDisplayLabel: 'Notes & preferences',
     nextKicker: 'PLAN YOUR GATHERING',
@@ -229,7 +230,7 @@ const UI_COPY: Record<Locale, WizardUiCopy> = {
     guestPresets: ['8–12', '12–20', '20–35', '35–50+'],
     continueBtn: 'Continuă',
     backBtn: 'Înapoi',
-    reviewBtn: 'Verifică cererea',
+    reviewBtn: 'Trimite solicitarea',
     editBtn: 'Modifică',
     firstNameLabel: 'Prenume',
     firstNamePlaceholder: 'Ex: Andrei',
@@ -238,10 +239,10 @@ const UI_COPY: Record<Locale, WizardUiCopy> = {
     companyOptionalLabel: 'Companie (opțional)',
     companyPlaceholder: 'Ex: Horizon Partners',
     emailPlaceholder: 'contact@companie.com',
-    summaryKicker: 'CERERE PREGĂTITĂ',
-    summaryTitle: 'Solicitarea ta pentru eveniment este gata',
+    summaryKicker: 'SOLICITARE TRIMISĂ CU SUCCES',
+    summaryTitle: 'Cererea dumneavoastră a fost înregistrată',
     summarySubtitle:
-      'Trimite detaliile printr-un singur click pe WhatsApp Direct sau prin e-mail pentru o propunere personalizată.',
+      'Echipa noastră a primit toate detaliile evenimentului și vă va răspunde în cel mai scurt timp. Pentru urgențe, ne puteți scrie direct pe WhatsApp sau telefonic mai jos.',
     nameDisplayLabel: 'Nume / Companie',
     notesDisplayLabel: 'Detalii & preferințe',
     nextKicker: 'PREGĂTEȘTE EVENIMENTUL',
@@ -287,6 +288,9 @@ export function PrivateEventsWizard({
   const [message, setMessage] = useState<string>('');
   const [showStep1Errors, setShowStep1Errors] = useState<boolean>(false);
   const [showStep2Errors, setShowStep2Errors] = useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [hasSubmitted, setHasSubmitted] = useState<boolean>(false);
 
   const guestsInvalid = !guests.trim();
   const guestsMissing = showStep1Errors && guestsInvalid;
@@ -370,38 +374,72 @@ export function PrivateEventsWizard({
     goToStep(2);
   };
 
-  const handleStep2Submit = (e: React.FormEvent) => {
+  const handleStep2Submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     if (firstNameInvalid || lastNameInvalid || phoneInvalid || emailInvalid) {
       setShowStep2Errors(true);
       focusFirstInvalidField(step2ValidationFields());
       return;
     }
     setShowStep2Errors(false);
+    setSubmitError(null);
+    setIsSubmitting(true);
 
-    // Send private event notification to restaurant and receipt to customer
-    fetch('/api/contact', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        type: 'private_event',
-        event_type: eventType,
-        location_type: locationType,
-        offsite_location: locationType === 'offsite' ? offsiteLocation.trim() : null,
-        with_mobile_bar: withMobileBar,
-        event_date: date || null,
-        guests_count: guests || null,
-        first_name: firstName.trim(),
-        last_name: lastName.trim(),
-        company: company.trim() || null,
-        email: email.trim() || null,
-        phone: phone.trim(),
-        message: message.trim() || null,
-        locale,
-      }),
-    }).catch(() => {});
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'private_event',
+          event_type: eventType,
+          location_type: locationType,
+          offsite_location: locationType === 'offsite' ? offsiteLocation.trim() : null,
+          with_mobile_bar: withMobileBar,
+          event_date: date || null,
+          guests_count: guests || null,
+          first_name: firstName.trim(),
+          last_name: lastName.trim(),
+          company: company.trim() || null,
+          email: email.trim() || null,
+          phone: phone.trim(),
+          message: message.trim() || null,
+          locale,
+        }),
+      });
+      const json = (await res.json().catch(() => null)) as
+        | { ok?: boolean; error?: string }
+        | null;
 
-    goToStep(3);
+      if (!res.ok || (json && json.ok === false)) {
+        setSubmitError(
+          json?.error ||
+            (locale === 'ro'
+              ? 'Solicitarea nu a putut fi trimisă. Încercați din nou sau folosiți WhatsApp.'
+              : locale === 'nl'
+              ? 'Uw aanvraag kon niet worden verzonden. Probeer het opnieuw.'
+              : locale === 'en'
+              ? 'Could not send inquiry. Please try again or reach us on WhatsApp.'
+              : 'L’envoi a échoué. Veuillez réessayer ou nous joindre par téléphone.')
+        );
+        return;
+      }
+
+      setHasSubmitted(true);
+      goToStep(3);
+    } catch {
+      setSubmitError(
+        locale === 'ro'
+          ? 'Eroare de conexiune. Încercați din nou.'
+          : locale === 'nl'
+          ? 'Verbindingsfout. Probeer het opnieuw.'
+          : locale === 'en'
+          ? 'Network error. Please try again.'
+          : 'Erreur réseau. Veuillez réessayer.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleTabClick = (targetStep: 1 | 2 | 3) => {
@@ -423,14 +461,15 @@ export function PrivateEventsWizard({
       goToStep(2);
       return;
     }
-    if (firstNameInvalid || lastNameInvalid || phoneInvalid || emailInvalid) {
-      setStep(2);
-      setShowStep2Errors(true);
-      setTimeout(() => focusFirstInvalidField(step2ValidationFields()), 20);
+    if (hasSubmitted) {
+      goToStep(3);
       return;
     }
-    setShowStep2Errors(false);
-    goToStep(3);
+    setStep(2);
+    if (firstNameInvalid || lastNameInvalid || phoneInvalid || emailInvalid) {
+      setShowStep2Errors(true);
+      setTimeout(() => focusFirstInvalidField(step2ValidationFields()), 20);
+    }
   };
 
   return (
@@ -790,16 +829,25 @@ export function PrivateEventsWizard({
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-semibold text-white">
               <span className="text-[#DFC286]">{eventType}</span>
               <span className="text-white/30">•</span>
-              <span className="text-[#DFC286]">
-                {locationType === 'restaurant'
-                  ? '🏛️ Rue Jourdan 18'
-                  : `🚚 ${offsiteLocation ? offsiteLocation : 'Catering'}`}
+              <span className="inline-flex items-center gap-1.5 text-[#DFC286]">
+                {locationType === 'restaurant' ? (
+                  <>
+                    <Building2 className="h-3.5 w-3.5" />
+                    <span>Rue Jourdan 18</span>
+                  </>
+                ) : (
+                  <>
+                    <Truck className="h-3.5 w-3.5" />
+                    <span>{offsiteLocation ? offsiteLocation : 'Catering'}</span>
+                  </>
+                )}
               </span>
               {withMobileBar && (
                 <>
                   <span className="text-white/30">•</span>
-                  <span className="rounded-md bg-[#C8A96A]/20 px-1.5 py-0.5 text-[11px] font-bold text-[#DFC286]">
-                    🍸 Bar Mobil
+                  <span className="inline-flex items-center gap-1 rounded-md bg-[#C8A96A]/20 px-2 py-0.5 text-[11px] font-bold text-[#DFC286]">
+                    <Wine className="h-3 w-3" />
+                    <span>Bar Mobil</span>
                   </span>
                 </>
               )}
@@ -971,11 +1019,18 @@ export function PrivateEventsWizard({
             />
           </div>
 
+          {submitError && (
+            <div className="rounded-xl border border-rose-500/40 bg-rose-950/50 px-4 py-3 text-xs font-medium text-rose-200">
+              {submitError}
+            </div>
+          )}
+
           <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row">
             <button
               type="button"
+              disabled={isSubmitting}
               onClick={() => goToStep(1)}
-              className="inline-flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-[#070D17] px-6 text-xs font-bold uppercase tracking-wider text-white hover:border-[#C8A96A]"
+              className="inline-flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-[#070D17] px-6 text-xs font-bold uppercase tracking-wider text-white hover:border-[#C8A96A] disabled:opacity-50"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>{ui.backBtn}</span>
@@ -983,10 +1038,17 @@ export function PrivateEventsWizard({
 
             <button
               type="submit"
-              className="inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#C8A96A] px-6 text-sm font-bold text-[#070D17] shadow-lg transition-all hover:bg-[#DFC286] sm:w-auto sm:flex-1"
+              disabled={isSubmitting}
+              className="inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#C8A96A] px-6 text-sm font-bold text-[#070D17] shadow-lg transition-all hover:bg-[#DFC286] disabled:opacity-70 sm:w-auto sm:flex-1"
             >
-              <span>{ui.reviewBtn}</span>
-              <ArrowRight className="h-4 w-4" />
+              {isSubmitting ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <>
+                  <span>{ui.reviewBtn}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </>
+              )}
             </button>
           </div>
         </form>

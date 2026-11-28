@@ -18,6 +18,7 @@ import {
   UtensilsCrossed,
   ExternalLink,
   Sparkles,
+  Loader2,
 } from 'lucide-react';
 import { SITE_CONFIG, type Locale } from '@/config/site';
 import type { Dictionary } from '@/i18n/dictionaries';
@@ -34,6 +35,8 @@ import {
   focusFirstInvalidField,
   getFieldBorderClass,
   getFieldLabelClass,
+  INVALID_EMAIL_ERROR,
+  isValidEmail,
   REQUIRED_FIELD_ERROR,
   scrollToElementBelowNavbar,
 } from '@/lib/formValidation';
@@ -446,7 +449,6 @@ export function ReservationWidget({ dict, locale }: ReservationWidgetProps) {
 
   const wizardCardRef = useRef<HTMLDivElement>(null);
   const dateActionEndRef = useRef<HTMLDivElement>(null);
-  const seatingSectionRef = useRef<HTMLDivElement>(null);
   const step2ActionsRef = useRef<HTMLDivElement>(null);
 
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
@@ -455,7 +457,6 @@ export function ReservationWidget({ dict, locale }: ReservationWidgetProps) {
   const [date, setDate] = useState<string>(todayStr);
   const [datePickerOpen, setDatePickerOpen] = useState<boolean>(false);
   const [time, setTime] = useState<string>('19:30');
-  const [zone, setZone] = useState<ZoneKey>('mainDining');
   const [firstName, setFirstName] = useState<string>('');
   const [lastName, setLastName] = useState<string>('');
   const [phone, setPhone] = useState<string>('');
@@ -463,25 +464,30 @@ export function ReservationWidget({ dict, locale }: ReservationWidgetProps) {
   const [occasion, setOccasion] = useState<string>('');
   const [notes, setNotes] = useState<string>('');
   const [showStep3Errors, setShowStep3Errors] = useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [hasSubmitted, setHasSubmitted] = useState<boolean>(false);
 
   const firstNameInvalid = !firstName.trim();
   const lastNameInvalid = !lastName.trim();
   const phoneInvalid = !phone.trim();
+  const emailInvalid = Boolean(email.trim()) && !isValidEmail(email);
 
   const firstNameMissing = showStep3Errors && firstNameInvalid;
   const lastNameMissing = showStep3Errors && lastNameInvalid;
   const phoneMissing = showStep3Errors && phoneInvalid;
+  const emailHasError = showStep3Errors && emailInvalid;
 
   const step3ValidationFields = () => [
     { id: 'res-first-name', invalid: !firstName.trim() },
     { id: 'res-last-name', invalid: !lastName.trim() },
     { id: 'res-phone', invalid: !phone.trim() },
+    { id: 'res-email', invalid: Boolean(email.trim()) && !isValidEmail(email) },
   ];
 
   const fullName = [firstName.trim(), lastName.trim()].filter(Boolean).join(' ');
   const resolvedGuests = guests === 9 ? Math.max(9, customGuests) : guests;
   const guestsDisplay = `${resolvedGuests}`;
-  const zoneDisplay = copy.zones[zone].title;
   const occasionDisplay = occasion.trim() || null;
   const cleanFilter = (val: string) => {
     const v = val.trim();
@@ -511,46 +517,70 @@ export function ReservationWidget({ dict, locale }: ReservationWidgetProps) {
     }
   };
 
-  const handleSelectZone = (zoneKey: ZoneKey) => {
-    setZone(zoneKey);
-  };
-
-  const handleStep3Submit = (e: React.FormEvent) => {
+  const handleStep3Submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (firstNameInvalid || lastNameInvalid || phoneInvalid) {
+    if (isSubmitting) return;
+    if (firstNameInvalid || lastNameInvalid || phoneInvalid || emailInvalid) {
       setShowStep3Errors(true);
       focusFirstInvalidField(step3ValidationFields());
       return;
     }
     setShowStep3Errors(false);
+    setSubmitError(null);
+    setIsSubmitting(true);
 
-    // Persist online reservation to Postgres when Supabase is configured (non-blocking)
-    const mappedZone =
-      zone === 'terrace'
-        ? 'window_terrace'
-        : zone === 'groupTable'
-          ? 'lounge'
-          : 'main';
-    fetch('/api/reservations', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        reservation_date: date,
-        reservation_time: time,
-        service: Number(time.split(':')[0]) < 16 ? 'lunch' : 'dinner',
-        party_size: Number(guestsDisplay) || 2,
-        zone: mappedZone,
-        first_name: firstName.trim(),
-        last_name: lastName.trim(),
-        phone: phone.trim(),
-        email: email.trim() || null,
-        occasion: occasionDisplay || null,
-        notes: notes.trim() || null,
-        locale,
-      }),
-    }).catch(() => {});
+    try {
+      const res = await fetch('/api/reservations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          reservation_date: date,
+          reservation_time: time,
+          service: Number(time.split(':')[0]) < 16 ? 'lunch' : 'dinner',
+          party_size: Number(guestsDisplay) || 2,
+          zone: 'main',
+          first_name: firstName.trim(),
+          last_name: lastName.trim(),
+          phone: phone.trim(),
+          email: email.trim() || null,
+          occasion: occasionDisplay || null,
+          notes: notes.trim() || null,
+          locale,
+        }),
+      });
+      const json = (await res.json().catch(() => null)) as
+        | { ok?: boolean; error?: string }
+        | null;
 
-    goToStep(4);
+      if (!res.ok || (json && json.ok === false)) {
+        setSubmitError(
+          json?.error ||
+            (activeLocale === 'ro'
+              ? 'Rezervarea nu a putut fi procesată. Verificați datele sau contactați-ne telefonic.'
+              : activeLocale === 'nl'
+              ? 'Uw reservatie kon niet worden verwerkt. Controleer uw gegevens of bel ons.'
+              : activeLocale === 'en'
+              ? 'Your booking could not be processed. Please check your details or call us.'
+              : 'Votre réservation n’a pas pu être enregistrée. Vérifiez vos informations ou appelez-nous.')
+        );
+        return;
+      }
+
+      setHasSubmitted(true);
+      goToStep(4);
+    } catch {
+      setSubmitError(
+        activeLocale === 'ro'
+          ? 'Eroare de conexiune. Încercați din nou.'
+          : activeLocale === 'nl'
+          ? 'Verbindingsfout. Probeer het opnieuw.'
+          : activeLocale === 'en'
+          ? 'Network error. Please try again.'
+          : 'Erreur réseau. Veuillez réessayer.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const buildSummaryText = () => {
@@ -594,18 +624,17 @@ export function ReservationWidget({ dict, locale }: ReservationWidgetProps) {
     return `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${text}`;
   };
 
-  const zoneKeys: ZoneKey[] = ['mainDining', 'terrace', 'groupTable'];
-
   const handleTabClick = (targetStep: 1 | 2 | 3 | 4) => {
     if (targetStep === 4) {
-      if (!firstNameInvalid && !lastNameInvalid && !phoneInvalid) {
-        setShowStep3Errors(false);
+      if (hasSubmitted) {
         goToStep(4);
       } else {
         setDatePickerOpen(false);
         setStep(3);
-        setShowStep3Errors(true);
-        setTimeout(() => focusFirstInvalidField(step3ValidationFields()), 20);
+        if (firstNameInvalid || lastNameInvalid || phoneInvalid || emailInvalid) {
+          setShowStep3Errors(true);
+          setTimeout(() => focusFirstInvalidField(step3ValidationFields()), 20);
+        }
       }
       return;
     }
@@ -693,7 +722,6 @@ export function ReservationWidget({ dict, locale }: ReservationWidgetProps) {
                     type="button"
                     onClick={() => {
                       setGuests(num);
-                      if (num >= 5) setZone('groupTable');
                     }}
                     className={`h-11 rounded-xl border text-sm tabular-nums transition-all ${
                       isActive
@@ -1058,18 +1086,28 @@ export function ReservationWidget({ dict, locale }: ReservationWidgetProps) {
             <div>
               <label
                 htmlFor="res-email"
-                className="mb-1.5 block text-xs font-bold tracking-[0.12em] uppercase text-[#B8C7DC]"
+                className={`mb-1.5 block text-xs font-bold tracking-[0.12em] uppercase transition-colors ${getFieldLabelClass(
+                  emailHasError
+                )}`}
               >
                 {copy.emailLabel}
               </label>
               <input
                 id="res-email"
                 type="email"
+                aria-invalid={emailHasError}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={copy.emailPlaceholder}
-                className="h-11 w-full rounded-xl border border-white/15 bg-[#070D17] px-3.5 text-sm text-white placeholder:text-white/30 transition-colors focus:border-[#C8A96A] focus:outline-none sm:h-12 sm:px-4"
+                className={`h-11 w-full rounded-xl border px-3.5 text-sm text-white placeholder:text-white/30 transition-colors focus:outline-none sm:h-12 sm:px-4 ${getFieldBorderClass(
+                  emailHasError
+                )}`}
               />
+              {emailHasError && (
+                <p className="mt-1.5 text-xs font-medium text-rose-400">
+                  {INVALID_EMAIL_ERROR[activeLocale]}
+                </p>
+              )}
             </div>
           </div>
 
@@ -1110,12 +1148,19 @@ export function ReservationWidget({ dict, locale }: ReservationWidgetProps) {
             />
           </div>
 
+          {submitError && (
+            <div className="rounded-xl border border-rose-500/40 bg-rose-950/50 px-4 py-3 text-xs font-medium text-rose-200">
+              {submitError}
+            </div>
+          )}
+
           {/* Navigation Buttons */}
           <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row">
             <button
               type="button"
+              disabled={isSubmitting}
               onClick={() => goToStep(2)}
-              className="inline-flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-[#070D17] px-6 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:border-[#C8A96A]"
+              className="inline-flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-[#070D17] px-6 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:border-[#C8A96A] disabled:opacity-50"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>{copy.backBtn}</span>
@@ -1123,10 +1168,17 @@ export function ReservationWidget({ dict, locale }: ReservationWidgetProps) {
 
             <button
               type="submit"
-              className="inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#C8A96A] px-6 text-sm font-bold text-[#070D17] shadow-lg transition-all hover:bg-[#DFC286] sm:w-auto sm:flex-1"
+              disabled={isSubmitting}
+              className="inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#C8A96A] px-6 text-sm font-bold text-[#070D17] shadow-lg transition-all hover:bg-[#DFC286] disabled:opacity-70 sm:w-auto sm:flex-1"
             >
-              <span>{copy.validateBtn}</span>
-              <ArrowRight className="h-4 w-4" />
+              {isSubmitting ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <>
+                  <span>{copy.validateBtn}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </>
+              )}
             </button>
           </div>
         </form>
@@ -1452,13 +1504,14 @@ export function ReservationWidget({ dict, locale }: ReservationWidgetProps) {
                   setGuests(2);
                   setDate(todayStr);
                   setTime('19:30');
-                  setZone('mainDining');
                   setFirstName('');
                   setLastName('');
                   setPhone('');
                   setEmail('');
                   setOccasion('');
                   setNotes('');
+                  setHasSubmitted(false);
+                  setSubmitError(null);
                   goToStep(1);
                 }}
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-[#8E9EB5] transition-colors hover:text-[#DFC286]"
