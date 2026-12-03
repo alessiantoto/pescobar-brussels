@@ -343,7 +343,6 @@ export function MenuExplorer({
                     priority={idx < 2}
                     fetchPriority={idx < 2 ? 'high' : undefined}
                     loading={idx < 2 ? undefined : idx < 4 ? 'eager' : 'lazy'}
-                    quality={74}
                     sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 340px"
                     className="object-cover transition-transform duration-300 group-hover:scale-105"
                   />

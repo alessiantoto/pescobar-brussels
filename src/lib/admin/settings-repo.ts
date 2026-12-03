@@ -58,7 +58,7 @@ async function fetchSettingsUncached(): Promise<{
 export const getCachedRestaurantSettings = unstable_cache(
   fetchSettingsUncached,
   ['pescobar-restaurant-settings-v1'],
-  { tags: [SETTINGS_CACHE_TAG], revalidate: 300 }
+  { tags: [SETTINGS_CACHE_TAG], revalidate: 1800 }
 );
 
 export async function getAdminRestaurantSettings() {

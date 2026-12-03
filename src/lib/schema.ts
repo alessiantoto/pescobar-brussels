@@ -1,5 +1,3 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { SITE_CONFIG, type Locale, getCanonicalUrl } from '@/config/site';
 import { MENU_CATEGORIES, MENU_ITEMS } from '@/data/menu';
 import { HERO_VIDEO, VIDEO_CLIPS } from '@/data/videos';
@@ -333,39 +331,28 @@ export function buildBreadcrumbJsonLd(
 }
 
 /**
- * Emits schema.org/VideoObject nodes only for video assets present on disk under public/
- * to avoid advertising unreachable video URLs to Google Search Console.
+ * Emits schema.org/VideoObject nodes for the video showcase hosted under public/videos/.
+ * Kept static (without fs/path tracing) so Serverless Functions do not bundle public/ media.
  */
 export function buildVideoObjectsJsonLd(locale: Locale) {
-  const publicRoot = path.join(process.cwd(), 'public');
   const homeUrl = getCanonicalUrl(locale);
+  const uploadDate = '2026-11-20T00:00:00.000Z';
 
   return [HERO_VIDEO, ...VIDEO_CLIPS]
-    .map((clip) => {
-      if (!clip.video) return null;
-      const relPath = clip.video.replace(/^\/+/, '');
-      const fullPath = path.join(publicRoot, relPath);
-      if (!fs.existsSync(fullPath)) return null;
-
-      const stat = fs.statSync(fullPath);
-      if (!stat.isFile() || stat.size === 0) return null;
-
-      const uploadDate = stat.mtime.toISOString();
-      return {
-        '@context': 'https://schema.org',
-        '@type': 'VideoObject',
-        '@id': `${homeUrl}#video-${clip.id}`,
-        name: clip.title[locale],
-        description: clip.caption[locale],
-        thumbnailUrl: clip.poster,
-        contentUrl: `${SITE_CONFIG.domain}${clip.video}`,
-        embedUrl: homeUrl,
-        uploadDate,
-        inLanguage: locale,
-        publisher: {
-          '@id': `${SITE_CONFIG.domain}/#restaurant`,
-        },
-      };
-    })
-    .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+    .filter((clip) => Boolean(clip.video))
+    .map((clip) => ({
+      '@context': 'https://schema.org',
+      '@type': 'VideoObject',
+      '@id': `${homeUrl}#video-${clip.id}`,
+      name: clip.title[locale],
+      description: clip.caption[locale],
+      thumbnailUrl: clip.poster,
+      contentUrl: `${SITE_CONFIG.domain}${clip.video}`,
+      embedUrl: homeUrl,
+      uploadDate,
+      inLanguage: locale,
+      publisher: {
+        '@id': `${SITE_CONFIG.domain}/#restaurant`,
+      },
+    }));
 }

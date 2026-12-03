@@ -230,7 +230,7 @@ async function fetchFullMenuUncached(): Promise<FullMenuDataResult> {
 export const getCachedFullMenuData = unstable_cache(
   fetchFullMenuUncached,
   ['pescobar-full-menu-v1'],
-  { tags: [MENU_CACHE_TAG], revalidate: 300 }
+  { tags: [MENU_CACHE_TAG], revalidate: 1800 }
 );
 
 /** Uncached read for Admin UI so edits show immediately without stale reads. */

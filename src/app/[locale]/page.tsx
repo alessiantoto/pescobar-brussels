@@ -1,6 +1,4 @@
 import React from 'react';
-import fs from 'node:fs';
-import path from 'node:path';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -246,13 +244,8 @@ export default async function HomePage({
   const c = COPY[locale] ?? COPY.fr;
   const faqJsonLd = buildFaqJsonLd(dict.faq.items);
   const videoJsonLd = buildVideoObjectsJsonLd(locale);
-  const publicRoot = path.join(process.cwd(), 'public');
-  const hasHeroVideo = fs.existsSync(
-    path.join(publicRoot, HERO_VIDEO.video.replace(/^\/+/, ''))
-  );
-  const availableClipIds = VIDEO_CLIPS.filter((clip) =>
-    fs.existsSync(path.join(publicRoot, clip.video.replace(/^\/+/, '')))
-  ).map((clip) => clip.id);
+  const hasHeroVideo = Boolean(HERO_VIDEO.video);
+  const availableClipIds = VIDEO_CLIPS.map((clip) => clip.id);
 
   return (
     <>
