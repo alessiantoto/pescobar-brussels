@@ -9,6 +9,7 @@ import {
   Download,
   Send,
   CheckSquare,
+  CheckCircle2,
   Square,
   Calendar,
   X,
@@ -29,23 +30,23 @@ const TEMPLATES = [
   {
     name: 'Noutăți Meniu & Recomandarea Chef-ului',
     subject: 'Noutăți gastronomice de sezon la Pescobar Seafood Bruxelles',
-    body: `Dragă oaspete,\n\nVă invităm să descoperiți noile selecții de fructe de mare proaspete și preparatele de sezon pregătite cu pasiune de echipa Pescobar Bruxelles pe Quai aux Briques 46.\n\nVă așteptăm cu drag alături de cei dragi pentru o experiență mediteraneană autentică în inima capitalei belgiene!`,
+    body: `Dragă oaspete,\n\nVă invităm să descoperiți noile selecții de fructe de mare proaspete și preparatele de sezon pregătite cu pasiune de echipa Pescobar Bruxelles pe Rue Jourdan 18.\n\nVă așteptăm cu drag alături de cei dragi pentru o experiență mediteraneană autentică în apropiere de Avenue Louise!`,
     buttonText: 'Rezervă o masă online',
-    buttonUrl: 'https://pescobarseafoodbrussels.be/ro/rezervare',
+    buttonUrl: 'https://pescobarseafoodbrussels.be/ro/reservations',
   },
   {
     name: 'Invitație Degustare & Meniu Special',
     subject: 'Invitație specială: Meniul de weekend la Pescobar Bruxelles',
     body: `Bună ziua,\n\nPentru acest sfârșit de săptămână am pregătit o selecție specială de capturi proaspete: homari, creveți regali, caracatiță pe plită și vinuri mediteraneene alese.\n\nLocurile pentru cină sunt limitate, vă recomandăm să vă rezervați masa din timp pentru o experiență desăvârșită.`,
     buttonText: 'Vezi meniul & Rezervă',
-    buttonUrl: 'https://pescobarseafoodbrussels.be/ro/meniu',
+    buttonUrl: 'https://pescobarseafoodbrussels.be/ro/menu',
   },
   {
     name: 'Mulțumim pentru vizită (Feedback Google)',
     subject: 'Vă mulțumim pentru vizita la Pescobar Seafood Bruxelles',
     body: `Dragă oaspete,\n\nA fost o deosebită plăcere să vă avem alături de noi la Pescobar Seafood Bruxelles.\n\nOpinia dumneavoastră contează mult pentru întreaga noastră echipă. Dacă ați apreciat serviciile și preparatele noastre, ne-ar bucura nespus o scurtă recenzie pe Google.\n\nVă mulțumim și vă așteptăm cu drag să reveniți!`,
     buttonText: 'Lasă o recenzie Google',
-    buttonUrl: 'https://g.page/r/pescobar-brussels',
+    buttonUrl: 'https://www.google.com/maps/search/?api=1&query=Pescobar+Seafood+Brussels+Rue+Jourdan+18+1060+Saint-Gilles',
   },
 ];
 
@@ -61,7 +62,7 @@ export default function ClientsClient({ initialClients }: Props) {
   const [emailSubject, setEmailSubject] = useState('');
   const [emailBody, setEmailBody] = useState('');
   const [buttonText, setButtonText] = useState('Rezervă o masă');
-  const [buttonUrl, setButtonUrl] = useState('https://pescobarseafoodbrussels.be/ro/rezervare');
+  const [buttonUrl, setButtonUrl] = useState('https://pescobarseafoodbrussels.be/ro/reservations');
   const [isSending, setIsSending] = useState(false);
 
   // Key KPI calculations
@@ -656,10 +657,17 @@ export default function ClientsClient({ initialClients }: Props) {
                     type="text"
                     value={buttonUrl}
                     onChange={(e) => setButtonUrl(e.target.value)}
-                    placeholder="https://pescobarseafoodbrussels.be/ro/rezervare"
+                    placeholder="https://pescobarseafoodbrussels.be/ro/reservations"
                     className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white text-slate-900 font-mono focus:outline-none focus:border-slate-400"
                   />
                 </div>
+              </div>
+
+              <div className="rounded-xl bg-emerald-50/70 border border-emerald-200/80 px-3.5 py-2.5 text-[11px] text-emerald-900 flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>
+                  Link-ul oficial de <strong>Dezabonare GDPR (1-click)</strong> este adăugat automat în footer-ul fiecărui email trimis. Clienții dezabonați nu vor mai apărea în această listă nici la rezervări viitoare.
+                </span>
               </div>
 
               {/* Actions */}

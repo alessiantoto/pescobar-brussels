@@ -107,7 +107,7 @@ export default function AdminLoginPage() {
               Caracatiță Regală &amp; Fructe de Mare
             </h2>
             <p className="text-xs text-[#C8D4E6] leading-relaxed">
-              Quai aux Briques 46 · Sainte-Catherine, Bruxelles. Gătită proaspăt la plită în fiecare zi.
+              Rue Jourdan 18 · Quartier Louise, Bruxelles. Gătită proaspăt la plită în fiecare zi.
             </p>
             <div className="pt-2 flex items-center gap-2 text-[11px] text-[#DFC286] font-semibold">
               <ShieldCheck className="w-4 h-4 text-[#DFC286]" />

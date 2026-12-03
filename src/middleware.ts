@@ -64,6 +64,8 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith('/api') ||
     pathname.startsWith('/images') ||
     pathname.startsWith('/videos') ||
+    pathname === '/unsubscribe' ||
+    pathname.startsWith('/unsubscribe/') ||
     pathname === '/robots.txt' ||
     pathname === '/sitemap.xml' ||
     pathname === '/favicon.ico' ||
