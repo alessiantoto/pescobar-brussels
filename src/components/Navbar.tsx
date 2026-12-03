@@ -134,18 +134,10 @@ export function Navbar({ locale, dict }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const d = DRAWER_COPY[locale] ?? DRAWER_COPY.fr;
 
-  // Close drawer on route change and lock background scroll when open
+  // Close drawer on route change
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [pathname]);
-
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-    document.body.style.overflow = mobileMenuOpen ? 'hidden' : '';
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [mobileMenuOpen]);
 
   const navItems = [
     { href: `/${locale}/menu`, label: dict.nav.menu },
@@ -253,16 +245,41 @@ export function Navbar({ locale, dict }: NavbarProps) {
 
       </header>
 
-      {/* Full-Height Opaque Mobile Navigation Drawer (Sibling outside backdrop-blur header) */}
-      {mobileMenuOpen && (
-        <div className="fixed inset-x-0 top-16 bottom-0 z-[60] overflow-y-auto border-t border-[#C8A96A]/20 bg-[#070D17] px-4 pt-3 pb-5 sm:top-20 lg:hidden">
+      {/* Backdrop Scrim for Side Drawer */}
+      <div
+        aria-hidden="true"
+        onClick={() => setMobileMenuOpen(false)}
+        style={{ transition: 'opacity 300ms ease' }}
+        className={`fixed inset-x-0 top-16 bottom-0 z-[59] bg-black/65 sm:top-20 lg:hidden ${
+          mobileMenuOpen
+            ? 'pointer-events-auto opacity-100'
+            : 'pointer-events-none opacity-0'
+        }`}
+      />
+
+      {/* Right-Side Opaque Mobile Drawer (iOS-curve GPU translate3d slide, zero layout thrash) */}
+      <div
+        aria-hidden={!mobileMenuOpen}
+        inert={!mobileMenuOpen}
+        style={{
+          contain: 'layout style paint',
+          transform: mobileMenuOpen
+            ? 'translate3d(0, 0, 0)'
+            : 'translate3d(100%, 0, 0)',
+          transition: 'transform 340ms cubic-bezier(0.32, 0.72, 0, 1)',
+          willChange: 'transform',
+        }}
+        className={`fixed right-0 top-16 bottom-0 z-[60] w-[92vw] max-w-md overflow-y-auto overscroll-contain border-t border-l border-[#C8A96A]/25 bg-[#070D17] px-4 pt-3 pb-5 shadow-2xl sm:top-20 lg:hidden ${
+          mobileMenuOpen ? 'pointer-events-auto' : 'pointer-events-none'
+        }`}
+      >
           <div className="mx-auto flex max-w-md flex-col gap-3">
             {/* 1. Primary 2-Card Action Grid (Menu & Reserve) */}
             <div className="grid grid-cols-2 gap-2.5">
               <Link
                 href={`/${locale}/menu`}
                 onClick={() => setMobileMenuOpen(false)}
-                className={`group relative z-20 flex cursor-pointer flex-col justify-between rounded-2xl border p-3.5 transition-all ${
+                className={`group relative z-20 flex cursor-pointer flex-col justify-between rounded-2xl border p-3.5 transition-colors ${
                   pathname.includes('/menu') && !pathname.includes('/qr-menu')
                     ? 'border-[#C8A96A] bg-[#101C30]'
                     : 'border-white/15 bg-[#0C1524] hover:border-[#C8A96A]/60'
@@ -312,7 +329,7 @@ export function Navbar({ locale, dict }: NavbarProps) {
                       key={row.href}
                       href={row.href}
                       onClick={() => setMobileMenuOpen(false)}
-                      className={`relative z-20 flex cursor-pointer items-center gap-3 rounded-2xl border p-2.5 transition-all ${
+                      className={`relative z-20 flex cursor-pointer items-center gap-3 rounded-2xl border p-2.5 transition-colors ${
                         isActive
                           ? 'border-[#C8A96A] bg-[#101C30]'
                           : 'border-white/10 bg-[#0C1524] hover:border-[#C8A96A]/45'
@@ -329,6 +346,8 @@ export function Navbar({ locale, dict }: NavbarProps) {
                           src={row.image}
                           alt={row.title}
                           fill
+                          loading="eager"
+                          decoding="async"
                           sizes="44px"
                           className={
                             row.containImage ? 'object-contain' : 'object-cover'
@@ -484,8 +503,7 @@ export function Navbar({ locale, dict }: NavbarProps) {
               </div>
             </div>
           </div>
-        </div>
-      )}
+      </div>
     </>
   );
 }

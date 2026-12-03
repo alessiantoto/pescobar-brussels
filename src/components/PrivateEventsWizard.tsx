@@ -10,26 +10,20 @@ import {
   Calendar,
   Check,
   CheckCircle2,
-  ChevronDown,
   ExternalLink,
   Loader2,
   MapPin,
   MessageSquare,
   PenLine,
   Phone,
-  Sparkles,
   Truck,
   Users,
   UtensilsCrossed,
   Wine,
 } from 'lucide-react';
 import { SITE_CONFIG, type Locale } from '@/config/site';
-import {
-  OctopusCornerTentacles,
-  OctopusTentacleSide,
-} from '@/components/OctopusAccents';
-import { OctopusTentacleProgress } from '@/components/OctopusTentacleProgress';
 import { ModernDatePicker } from '@/components/ModernDatePicker';
+import { ModernSelect } from '@/components/ModernSelect';
 import {
   focusFirstInvalidField,
   getFieldBorderClass,
@@ -69,6 +63,7 @@ export interface PrivateEventsWizardCopy {
 
 interface WizardUiCopy {
   stepLabels: [string, string, string];
+  stepShortLabels: [string, string, string];
   stepProgressLabel: string;
   tablistAriaLabel: string;
   guestOptions: string[];
@@ -116,6 +111,7 @@ interface WizardUiCopy {
 const UI_COPY: Record<Locale, WizardUiCopy> = {
   fr: {
     stepLabels: ['01. Format & Date', '02. Coordonnées & Brief', '03. Confirmation'],
+    stepShortLabels: ['Format', 'Contact', 'Validation'],
     stepProgressLabel: 'Étape',
     tablistAriaLabel: 'Étapes de demande événementielle',
     guestOptions: ['10–15 personnes', '15–25 personnes', '25–40 personnes', '40–60 personnes', '60–100 personnes', '100+ personnes'],
@@ -162,6 +158,7 @@ const UI_COPY: Record<Locale, WizardUiCopy> = {
   },
   nl: {
     stepLabels: ['01. Formule & Datum', '02. Gegevens & Wensen', '03. Bevestiging'],
+    stepShortLabels: ['Formule', 'Gegevens', 'Overzicht'],
     stepProgressLabel: 'Stap',
     tablistAriaLabel: 'Stappen evenementaanvraag',
     guestOptions: ['10–15 personen', '15–25 personen', '25–40 personen', '40–60 personen', '60–100 personen', '100+ personen'],
@@ -208,6 +205,7 @@ const UI_COPY: Record<Locale, WizardUiCopy> = {
   },
   en: {
     stepLabels: ['01. Event & Date', '02. Contact & Brief', '03. Confirmation'],
+    stepShortLabels: ['Event', 'Contact', 'Summary'],
     stepProgressLabel: 'Step',
     tablistAriaLabel: 'Event inquiry steps',
     guestOptions: ['10–15 guests', '15–25 guests', '25–40 guests', '40–60 guests', '60–100 guests', '100+ guests'],
@@ -254,6 +252,7 @@ const UI_COPY: Record<Locale, WizardUiCopy> = {
   },
   ro: {
     stepLabels: ['01. Format & Dată', '02. Contact & Detalii', '03. Confirmare'],
+    stepShortLabels: ['Format', 'Contact', 'Confirmare'],
     stepProgressLabel: 'Pasul',
     tablistAriaLabel: 'Pașii solicitării de eveniment',
     guestOptions: ['10–15 persoane', '15–25 persoane', '25–40 persoane', '40–60 persoane', '60–100 persoane', '100+ persoane'],
@@ -515,31 +514,14 @@ export function PrivateEventsWizard({
   return (
     <div
       ref={wizardCardRef}
-      className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0C1524] p-4 shadow-2xl sm:p-7 lg:p-8"
+      className="relative rounded-2xl border border-white/10 bg-[#0C1524] p-5 shadow-2xl sm:p-7"
     >
-      <OctopusTentacleSide side="right" className="opacity-20" />
-
-      {/* Compact Interactive Progress Header */}
-      <div className="relative z-10 mb-5 space-y-2 border-b border-white/10 pb-4">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-xs font-bold">
-            <span className="text-[#DFC286]">
-              {ui.stepProgressLabel} {step}/3
-            </span>
-            <span className="text-white/30">•</span>
-            <span className="text-white">{ui.stepLabels[step - 1]}</span>
-          </h2>
-          <span className="hidden rounded-lg border border-[#C8A96A]/30 bg-[#070D17] px-2.5 py-1 text-[11px] font-semibold tabular-nums text-[#DFC286] sm:inline-block">
-            {SITE_CONFIG.vatNumber}
-          </span>
-        </div>
-
-        <OctopusTentacleProgress step={step} totalSteps={3} />
-
+      {/* Minimal Architectural Stepper */}
+      <div className="mb-6 border-b border-white/10 pb-4">
         <div
           role="tablist"
           aria-label={ui.tablistAriaLabel}
-          className="grid grid-cols-3 gap-1.5 rounded-xl border border-white/10 bg-[#070D17] p-1"
+          className="grid grid-cols-3 gap-2"
         >
           {ui.stepLabels.map((label, idx) => {
             const s = (idx + 1) as 1 | 2 | 3;
@@ -552,16 +534,38 @@ export function PrivateEventsWizard({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => handleTabClick(s)}
-                className={`flex min-h-[36px] items-center justify-center rounded-lg px-2 py-1.5 text-center text-xs font-bold transition-all ${
+                className={`group flex flex-col items-start gap-2 rounded-lg px-1 py-1 text-left transition-colors sm:px-2 sm:py-1.5 ${
                   isActive
-                    ? 'bg-[#C8A96A] text-[#070D17] shadow-sm'
+                    ? 'text-white'
                     : isDone
-                    ? 'bg-white/5 text-[#DFC286] hover:bg-white/10'
-                    : 'text-white/55 hover:bg-white/5 hover:text-white/85'
+                    ? 'text-[#DFC286] hover:text-white'
+                    : 'text-white/45 hover:text-white/75'
                 }`}
               >
-                <span className="sm:hidden">0{s}</span>
-                <span className="hidden truncate sm:inline">{label}</span>
+                <span className="flex w-full flex-col gap-0.5 sm:hidden">
+                  <span
+                    className={`text-[10px] font-bold tabular-nums leading-none ${
+                      isActive ? 'text-[#C8A96A]' : 'opacity-75'
+                    }`}
+                  >
+                    0{s}
+                  </span>
+                  <span className="text-xs font-bold leading-tight">
+                    {ui.stepShortLabels[idx]}
+                  </span>
+                </span>
+                <span className="hidden w-full text-xs font-bold tracking-wide sm:block">
+                  {label}
+                </span>
+                <span
+                  className={`h-0.5 w-full rounded-full transition-colors ${
+                    isActive
+                      ? 'bg-[#C8A96A]'
+                      : isDone
+                      ? 'bg-[#C8A96A]/45'
+                      : 'bg-white/10 group-hover:bg-white/25'
+                  }`}
+                />
               </button>
             );
           })}
@@ -702,7 +706,7 @@ export function PrivateEventsWizard({
                 eventTypeMissing
               )}`}
             >
-              <Sparkles
+              <UtensilsCrossed
                 className={`h-3.5 w-3.5 ${
                   eventTypeMissing ? 'text-rose-400' : 'text-[#C8A96A]'
                 }`}
@@ -728,7 +732,7 @@ export function PrivateEventsWizard({
             )}
           </div>
 
-          {/* 3. Bar Mobil Pescobar (Mobile Oyster & Cocktail Bar) Interactive Option */}
+          {/* 3. Bar Mobile Pescobar Clean Toggle Row */}
           <div
             onClick={() => setWithMobileBar(!withMobileBar)}
             role="checkbox"
@@ -740,49 +744,40 @@ export function PrivateEventsWizard({
                 setWithMobileBar(!withMobileBar);
               }
             }}
-            className={`group relative cursor-pointer select-none overflow-hidden rounded-2xl border p-3.5 sm:p-4 transition-all ${
+            className={`group flex cursor-pointer select-none items-center justify-between gap-4 rounded-xl border p-4 transition-colors ${
               withMobileBar
-                ? 'border-[#C8A96A] bg-gradient-to-r from-[#0C1524] via-[#16243B] to-[#0C1524] shadow-lg shadow-[#C8A96A]/10 ring-1 ring-[#C8A96A]'
-                : 'border-white/15 bg-[#070D17] hover:border-[#C8A96A]/55'
+                ? 'border-[#C8A96A] bg-[#C8A96A]/10 ring-1 ring-[#C8A96A]/70'
+                : 'border-white/15 bg-[#070D17] hover:border-[#C8A96A]/50'
             }`}
           >
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="relative h-14 w-14 sm:h-16 sm:w-16 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-[#0C1524]">
-                  <Image
-                    src="/images/cocktails-wine.jpg"
-                    alt={copy.mobileBarTitle}
-                    fill
-                    sizes="64px"
-                    className="object-cover"
-                  />
-                  <div className="absolute inset-0 bg-[#070D17]/25" />
-                </div>
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#C8A96A]/20 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#DFC286]">
-                      <Wine className="h-3 w-3" />
-                      {copy.mobileBarBadge}
-                    </span>
-                    <h3 className="text-xs font-extrabold text-white sm:text-sm">
-                      {copy.mobileBarTitle}
-                    </h3>
-                  </div>
-                  <p className="mt-1 text-xs leading-relaxed text-[#B8C7DC]">
-                    {copy.mobileBarDesc}
-                  </p>
-                </div>
-              </div>
-
+            <div className="flex items-start gap-3 min-w-0">
               <div
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border transition-all ${
+                className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors ${
                   withMobileBar
-                    ? 'border-[#C8A96A] bg-[#C8A96A] text-[#070D17]'
-                    : 'border-white/25 bg-white/5 text-transparent'
+                    ? 'bg-[#C8A96A] text-[#070D17]'
+                    : 'bg-white/5 text-[#DFC286]'
                 }`}
               >
-                <Check className="h-3.5 w-3.5 stroke-[3]" />
+                <Wine className="h-4 w-4" />
               </div>
+              <div className="min-w-0">
+                <h3 className="text-sm font-bold text-white">
+                  {copy.mobileBarTitle}
+                </h3>
+                <p className="mt-0.5 text-xs leading-relaxed text-[#B8C7DC]">
+                  {copy.mobileBarDesc}
+                </p>
+              </div>
+            </div>
+
+            <div
+              className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
+                withMobileBar
+                  ? 'border-[#C8A96A] bg-[#C8A96A] text-[#070D17]'
+                  : 'border-white/25 bg-transparent text-transparent'
+              }`}
+            >
+              <Check className="h-3.5 w-3.5 stroke-[3]" />
             </div>
           </div>
 
@@ -802,24 +797,21 @@ export function PrivateEventsWizard({
                 />
                 <span>{copy.guestsLabel}</span>
               </label>
-              <div className="relative">
-                <select
-                  id="pe-guests"
-                  aria-invalid={guestsMissing}
-                  value={guests}
-                  onChange={(e) => setGuests(e.target.value)}
-                  className={`h-11 sm:h-12 w-full appearance-none rounded-xl border bg-[#070D17] pl-3.5 pr-10 text-sm font-medium text-white transition-colors focus:outline-none cursor-pointer ${getFieldBorderClass(
-                    guestsMissing
-                  )}`}
-                >
-                  {ui.guestOptions.map((opt) => (
-                    <option key={opt} value={opt} className="bg-[#0C1524] text-white">
-                      {opt}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#C8A96A]" />
-              </div>
+              <ModernSelect
+                id="pe-guests"
+                value={guests}
+                options={ui.guestOptions}
+                onChange={setGuests}
+                ariaInvalid={guestsMissing}
+                ariaLabel={copy.guestsLabel}
+                icon={
+                  <Users
+                    className={`h-4 w-4 ${
+                      guestsMissing ? 'text-rose-400' : 'text-[#C8A96A]'
+                    }`}
+                  />
+                }
+              />
               {guestsMissing && (
                 <p className="mt-1.5 text-xs font-medium text-rose-400">
                   {REQUIRED_FIELD_ERROR[locale]}
@@ -888,7 +880,7 @@ export function PrivateEventsWizard({
                   <span className="text-white/30">•</span>
                   <span className="inline-flex items-center gap-1 rounded-md bg-[#C8A96A]/20 px-2 py-0.5 text-[11px] font-bold text-[#DFC286]">
                     <Wine className="h-3 w-3" />
-                    <span>Bar Mobil</span>
+                    <span>{copy.mobileBarBadge}</span>
                   </span>
                 </>
               )}
@@ -1095,31 +1087,23 @@ export function PrivateEventsWizard({
         </form>
       )}
 
-      {/* STEP 3: Luxury Confirmation Pass (No extra confirmation needed) */}
+      {/* STEP 3: Calm Confirmation Summary */}
       {step === 3 && (
         <div className="relative z-10 space-y-6">
-          <div className="relative overflow-hidden rounded-3xl border border-[#C8A96A]/35 bg-gradient-to-b from-[#0E1A2C] via-[#09111E] to-[#050912] p-5 sm:p-8 md:p-10 shadow-2xl">
-            <OctopusCornerTentacles position="bottom-right" className="opacity-20 pointer-events-none" />
-
-            {/* Confirmed Header with Glowing Badge */}
-            <div className="relative z-10 flex flex-col items-center text-center pb-6 sm:pb-8 border-b border-white/10">
-              <div className="relative flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-emerald-500/20 via-[#C8A96A]/20 to-transparent border border-emerald-400/40 text-emerald-400 shadow-[0_0_35px_rgba(16,185,129,0.25)]">
-                <CheckCircle2 className="h-8 w-8 sm:h-10 sm:w-10 text-emerald-400 animate-in zoom-in-50 duration-300" />
-                <span className="absolute -top-1 -right-1 flex h-4 w-4">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-4 w-4 bg-emerald-500"></span>
-                </span>
+          <div className="rounded-2xl border border-[#C8A96A]/35 bg-[#070D17] p-5 sm:p-8">
+            <div className="flex flex-col items-center border-b border-white/10 pb-6 text-center">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-400/35 bg-emerald-500/10 text-emerald-400">
+                <CheckCircle2 className="h-7 w-7" />
               </div>
 
-              <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-1 text-[11px] font-bold tracking-[0.2em] uppercase text-emerald-300">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                <span>{ui.summaryKicker}</span>
-              </div>
+              <span className="mt-4 text-[11px] font-bold tracking-[0.2em] uppercase text-emerald-300">
+                {ui.summaryKicker}
+              </span>
 
-              <h3 className="mt-2 text-2xl font-black text-white sm:text-3xl tracking-tight">
+              <h3 className="mt-1.5 text-xl font-extrabold tracking-tight text-white sm:text-2xl">
                 {ui.summaryTitle}
               </h3>
-              <p className="mt-2 text-xs sm:text-sm leading-relaxed text-[#B8C7DC] max-w-xl">
+              <p className="mt-1.5 max-w-lg text-xs leading-relaxed text-[#B8C7DC] sm:text-sm">
                 {ui.summarySubtitle}
               </p>
             </div>
@@ -1223,7 +1207,7 @@ export function PrivateEventsWizard({
                     <div className="absolute inset-0 bg-black/10 transition-colors duration-300 group-hover:bg-transparent" />
 
                     <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 rounded-full border border-[#DFC286]/40 bg-[#070D17]/85 px-3 py-1 backdrop-blur-md shadow-lg">
-                      <Sparkles className="h-3 w-3 text-[#DFC286]" />
+                      <UtensilsCrossed className="h-3 w-3 text-[#DFC286]" />
                       <span className="text-[10px] font-black tracking-widest uppercase text-[#DFC286]">
                         {ui.menuBadge}
                       </span>
