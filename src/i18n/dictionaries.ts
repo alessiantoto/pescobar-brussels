@@ -208,7 +208,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       cookies: {
         title: 'Politique de Cookies & Préférences | Pescobar Bruxelles',
         description:
-          'Informations sur les cookies techniques et mesures d’audience utilisés sur pescobarseafoodbruxelles.be pour votre visite chez Pescobar Bruxelles.',
+          'Informations sur les cookies techniques et mesures d’audience utilisés sur pescobarseafoodbrussels.be pour votre visite chez Pescobar Bruxelles.',
       },
     },
     nav: {
@@ -492,7 +492,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       cookies: {
         title: 'Cookiebeleid & Privacyvoorkeuren | Pescobar Brussel',
         description:
-          'Informatie over functionele en analytische cookies op pescobarseafoodbruxelles.be tijdens uw bezoek of reservatie bij Pescobar Brussel.',
+          'Informatie over functionele en analytische cookies op pescobarseafoodbrussels.be tijdens uw bezoek of reservatie bij Pescobar Brussel.',
       },
     },
     nav: {
@@ -776,7 +776,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       cookies: {
         title: 'Cookie Policy & Site Preferences | Pescobar Brussels',
         description:
-          'Details on essential and analytics cookies used on pescobarseafoodbruxelles.be when browsing the menu or booking a table at Pescobar Brussels.',
+          'Details on essential and analytics cookies used on pescobarseafoodbrussels.be when browsing the menu or booking a table at Pescobar Brussels.',
       },
     },
     nav: {
@@ -1060,7 +1060,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       cookies: {
         title: 'Politică de Cookies & Preferințe | Pescobar Bruxelles',
         description:
-          'Informații despre modulele cookie esențiale și de analiză utilizate pe pescobarseafoodbruxelles.be pentru navigare și rezervarea mesei.',
+          'Informații despre modulele cookie esențiale și de analiză utilizate pe pescobarseafoodbrussels.be pentru navigare și rezervarea mesei.',
       },
     },
     nav: {

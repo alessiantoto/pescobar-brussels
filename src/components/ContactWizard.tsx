@@ -185,13 +185,13 @@ export function ContactWizard({
       if (!res.ok || (json && json.ok === false)) {
         setSubmitError(
           json?.error ||
-            (locale === 'ro'
-              ? 'Mesajul nu a putut fi trimis. Încercați din nou.'
-              : locale === 'nl'
+          (locale === 'ro'
+            ? 'Mesajul nu a putut fi trimis. Încercați din nou.'
+            : locale === 'nl'
               ? 'Bericht kon niet worden verzonden. Probeer het opnieuw.'
               : locale === 'en'
-              ? 'Message could not be sent. Please try again.'
-              : 'L’envoi a échoué. Veuillez réessayer.')
+                ? 'Message could not be sent. Please try again.'
+                : 'L’envoi a échoué. Veuillez réessayer.')
         );
         return;
       }
@@ -203,10 +203,10 @@ export function ContactWizard({
         locale === 'ro'
           ? 'Eroare de conexiune. Încercați din nou.'
           : locale === 'nl'
-          ? 'Verbindingsfout. Probeer het opnieuw.'
-          : locale === 'en'
-          ? 'Network error. Please try again.'
-          : 'Erreur réseau. Veuillez réessayer.'
+            ? 'Verbindingsfout. Probeer het opnieuw.'
+            : locale === 'en'
+              ? 'Network error. Please try again.'
+              : 'Erreur réseau. Veuillez réessayer.'
       );
     } finally {
       setIsSubmitting(false);
@@ -228,9 +228,8 @@ export function ContactWizard({
       .join('\n');
   };
 
-  const mailSubject = `Pescobar — ${subject || 'Contact'}${
-    fullName ? ` (${fullName})` : ''
-  }`;
+  const mailSubject = `Pescobar — ${subject || 'Contact'}${fullName ? ` (${fullName})` : ''
+    }`;
   const mailtoUrl = `mailto:${SITE_CONFIG.email}?subject=${encodeURIComponent(
     mailSubject
   )}&body=${encodeURIComponent(buildLines())}`;
@@ -292,13 +291,12 @@ export function ContactWizard({
                     }
                   }
                 }}
-                className={`flex min-h-[36px] items-center justify-center rounded-lg px-2 py-1.5 text-center text-xs font-bold transition-all ${
-                  isActive
+                className={`flex min-h-[36px] items-center justify-center rounded-lg px-2 py-1.5 text-center text-xs font-bold transition-all ${isActive
                     ? 'bg-[#C8A96A] text-[#070D17] shadow-sm'
                     : isDone
-                    ? 'bg-white/5 text-[#DFC286] hover:bg-white/10'
-                    : 'text-white/55 hover:bg-white/5 hover:text-white/85'
-                }`}
+                      ? 'bg-white/5 text-[#DFC286] hover:bg-white/10'
+                      : 'text-white/55 hover:bg-white/5 hover:text-white/85'
+                  }`}
               >
                 <span className="truncate">{label}</span>
               </button>
@@ -326,11 +324,10 @@ export function ContactWizard({
                     key={subjectOption}
                     type="button"
                     onClick={() => setSubject(subjectOption)}
-                    className={`min-h-[42px] rounded-xl border px-3 py-2 text-left text-xs font-bold transition-all ${
-                      isActive
+                    className={`min-h-[42px] rounded-xl border px-3 py-2 text-left text-xs font-bold transition-all ${isActive
                         ? 'border-[#C8A96A] bg-[#C8A96A] text-[#070D17]'
                         : 'border-white/10 bg-[#070D17] text-white/85 hover:border-[#C8A96A]/50'
-                    }`}
+                      }`}
                   >
                     {subjectOption}
                   </button>
@@ -455,9 +452,8 @@ export function ContactWizard({
               )}`}
             >
               <PenLine
-                className={`h-3.5 w-3.5 ${
-                  messageMissing ? 'text-rose-400' : 'text-[#C8A96A]'
-                }`}
+                className={`h-3.5 w-3.5 ${messageMissing ? 'text-rose-400' : 'text-[#C8A96A]'
+                  }`}
               />
               <span>{copy.messageLabel}</span>
             </label>

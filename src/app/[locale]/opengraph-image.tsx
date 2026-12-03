@@ -134,7 +134,7 @@ export default async function Image({
         >
           <span>Business Lunch (12:00–15:00) • Plateaux jusqu’à 5 kg</span>
           <span style={{ color: '#C9B05F', fontWeight: 800 }}>
-            pescobarseafoodbruxelles.be
+            pescobarseafoodbrussels.be
           </span>
         </div>
       </div>

@@ -203,7 +203,7 @@ export function Footer({ locale, dict }: FooterProps) {
           <p>
             © {new Date().getFullYear()} {SITE_CONFIG.name} ({SITE_CONFIG.legalName}) • Rue Jourdan 18, 1060 Bruxelles.
           </p>
-          <p className="tracking-widest uppercase text-[#C8A96A]">pescobarseafoodbruxelles.be</p>
+          <p className="tracking-widest uppercase text-[#C8A96A]">pescobarseafoodbrussels.be</p>
         </div>
       </div>
     </footer>

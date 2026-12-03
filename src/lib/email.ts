@@ -200,7 +200,7 @@ function buildEmailTemplate({
           &bull;
           <a href="https://wa.me/${SITE_CONFIG.whatsappNumber}" style="color:#25D366;text-decoration:none;font-weight:600;margin:0 6px;">WhatsApp</a>
           &bull;
-          <a href="${SITE_CONFIG.domain}" style="color:#C8A96A;text-decoration:none;margin:0 6px;">pescobarseafoodbruxelles.be</a>
+          <a href="${SITE_CONFIG.domain}" style="color:#C8A96A;text-decoration:none;margin:0 6px;">pescobarseafoodbrussels.be</a>
         </div>
       </td>
     </tr>

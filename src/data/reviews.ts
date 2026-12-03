@@ -26,7 +26,7 @@ export const REVIEWS_SECTION_COPY: Record<
   }
 > = {
   fr: {
-    kicker: '+1 000 AVIS GOOGLE',
+    kicker: '4,6 ★ • +920 AVIS GOOGLE',
     title: 'Vrai goût marin, vraie ambiance sur Rue Jourdan',
     subtitle:
       'Des premières visites en couple aux grandes tablées d’amis, ce que nos clients retiennent de Pescobar Bruxelles.',
@@ -39,7 +39,7 @@ export const REVIEWS_SECTION_COPY: Record<
     starsAria: 'Note 5 sur 5 sur Google',
   },
   nl: {
-    kicker: '+1.000 GOOGLE-REVIEWS',
+    kicker: '4,6 ★ • +920 GOOGLE-REVIEWS',
     title: 'Verse zeevruchten en echte sfeer in de Jourdanstraat',
     subtitle:
       'Van een eerste bezoek met z’n tweeën tot grote vriendengroepen: dit vertellen gasten over Pescobar Brussel.',
@@ -52,7 +52,7 @@ export const REVIEWS_SECTION_COPY: Record<
     starsAria: 'Beoordeling 5 van 5 op Google',
   },
   en: {
-    kicker: '1,000+ GOOGLE REVIEWS',
+    kicker: '4.6 ★ • 920+ GOOGLE REVIEWS',
     title: 'Fresh seafood, real warmth on Rue Jourdan',
     subtitle:
       'From first-time couples in Brussels to tables of seven, hear what guests share after dining with us.',
@@ -65,7 +65,7 @@ export const REVIEWS_SECTION_COPY: Record<
     starsAria: 'Rated 5 out of 5 on Google',
   },
   ro: {
-    kicker: '+1 000 RECENZII GOOGLE',
+    kicker: '4,6 ★ • +920 RECENZII GOOGLE',
     title: 'Fructe de mare proaspete și atmosferă autentică',
     subtitle:
       'De la prima vizită în cuplu în Bruxelles până la mese de 7 persoane, experiențele reale lăsate pe Google.',
