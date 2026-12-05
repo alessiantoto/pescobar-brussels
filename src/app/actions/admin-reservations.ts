@@ -141,3 +141,41 @@ export async function adminCreateManualReservation(
   return ok(data as ReservationRow);
 }
 
+export async function adminDeleteReservation(id: string): Promise<ActionResult> {
+  const session = await getAdminSession();
+  if (!session) return fail('Neautorizat.');
+  if (!isSupabaseConfigured()) {
+    return fail('Supabase nu este configurat încă (.env.local).');
+  }
+  if (!id?.trim()) {
+    return fail('ID rezervare invalid.');
+  }
+
+  const { data: existing } = await supabaseAdmin
+    .from('reservations')
+    .select('first_name, last_name, reservation_date, reservation_time')
+    .eq('id', id)
+    .maybeSingle();
+
+  const { error } = await supabaseAdmin
+    .from('reservations')
+    .delete()
+    .eq('id', id);
+
+  if (error) return fail(`Eroare ștergere DB: ${error.message}`);
+
+  await writeAuditLog({
+    actorEmail: session.email,
+    action: 'reservation.delete',
+    entity: 'reservation',
+    entityId: id,
+    summary: existing
+      ? `Rezervare ștearsă: ${existing.first_name} ${existing.last_name} (${existing.reservation_date} ${String(existing.reservation_time).slice(0, 5)})`
+      : `Rezervare ștearsă (${id.slice(0, 8)})`,
+  });
+
+  revalidatePath('/admin');
+  revalidatePath('/admin/reservations');
+  return ok();
+}
+

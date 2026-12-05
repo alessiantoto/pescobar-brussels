@@ -29,10 +29,35 @@ export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',
   icons: {
     icon: [
-      { url: '/images/pescobar-logo-vector.svg', type: 'image/svg+xml' },
-      { url: '/images/pescobar-logo-transparent.png', type: 'image/png' },
+      { url: '/favicon.ico', sizes: '16x16 32x32 48x48', type: 'image/x-icon' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
     ],
-    apple: '/images/pescobar-logo-transparent.png',
+    shortcut: '/favicon.ico',
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
+  openGraph: {
+    type: 'website',
+    siteName: SITE_CONFIG.name,
+    title: 'Pescobar Seafood Bruxelles | Seafood Boil, Poulpe Grillé & Fruits de Mer',
+    description:
+      'Fruits de mer frais, Seafood Boil, poulpe grillé et plateaux à partager à Bruxelles (Rue Jourdan 18, 1060 Saint-Gilles / Avenue Louise).',
+    images: [
+      {
+        url: '/fr/opengraph-image',
+        width: 1200,
+        height: 630,
+        type: 'image/png',
+        alt: SITE_CONFIG.name,
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Pescobar Seafood Bruxelles | Seafood Boil, Poulpe Grillé & Fruits de Mer',
+    description:
+      'Fruits de mer frais, Seafood Boil, poulpe grillé et plateaux à partager à Bruxelles (Rue Jourdan 18, 1060 Saint-Gilles / Avenue Louise).',
+    images: ['/fr/opengraph-image'],
   },
   appleWebApp: {
     capable: true,

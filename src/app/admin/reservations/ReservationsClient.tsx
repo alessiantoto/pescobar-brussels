@@ -12,6 +12,7 @@ import {
   Plus,
   Save,
   Search,
+  Trash2,
   Users,
   X,
   CheckCircle2,
@@ -20,6 +21,7 @@ import {
 import toast from 'react-hot-toast';
 import {
   adminCreateManualReservation,
+  adminDeleteReservation,
   adminUpdateReservationNotes,
   adminUpdateReservationStatus,
 } from '@/app/actions/admin-reservations';
@@ -54,10 +56,11 @@ export default function ReservationsClient({
   const [rows, setRows] = useState(initialRows);
   const [scope, setScope] = useState<DateScope>('today');
   const [customDate, setCustomDate] = useState<string>('');
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('active');
   const [search, setSearch] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [notesDraft, setNotesDraft] = useState<Record<string, string>>({});
 
   // Manual reservation modal
@@ -178,6 +181,19 @@ export default function ReservationsClient({
     } else {
       toast.success('Rezervarea a fost reactivată.');
     }
+  };
+
+  const handleDelete = async (id: string) => {
+    setBusyId(id);
+    const res = await adminDeleteReservation(id);
+    setBusyId(null);
+    setConfirmDeleteId(null);
+    if (!res.ok) {
+      toast.error(res.error);
+      return;
+    }
+    setRows((prev) => prev.filter((r) => r.id !== id));
+    toast.success('Rezervarea a fost ștearsă definitiv.');
   };
 
   const handleSaveNotes = async (id: string) => {
@@ -318,20 +334,20 @@ export default function ReservationsClient({
                 }
                 className="px-3 py-2 pr-8 rounded-xl bg-white text-slate-900 border border-slate-200 text-xs font-semibold focus:border-slate-400 focus:outline-none appearance-none cursor-pointer"
               >
-                <option value="all">Toate rezervările</option>
                 <option value="active">Doar Active</option>
                 <option value="cancelled">Doar Anulate</option>
+                <option value="all">Toate rezervările</option>
               </select>
               <Filter className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
 
-            {(search || statusFilter !== 'all' || scope !== 'today' || customDate) && (
+            {(search || statusFilter !== 'active' || scope !== 'today' || customDate) && (
               <button
                 type="button"
                 onClick={() => {
                   setCustomDate('');
                   setScope('today');
-                  setStatusFilter('all');
+                  setStatusFilter('active');
                   setSearch('');
                   setCurrentPage(1);
                 }}
@@ -504,7 +520,7 @@ export default function ReservationsClient({
                   )}
                 </div>
 
-                <div>
+                <div className="flex flex-wrap items-center gap-2">
                   {isCancelled ? (
                     <button
                       type="button"
@@ -520,10 +536,45 @@ export default function ReservationsClient({
                       type="button"
                       disabled={isBusy}
                       onClick={() => handleStatus(r.id, 'cancelled')}
-                      className="inline-flex items-center gap-1.5 text-rose-600 hover:bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1 text-xs font-medium transition disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 text-amber-700 hover:bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1 text-xs font-medium transition disabled:opacity-50"
                     >
                       <XCircle className="w-3.5 h-3.5" />
                       Anulează rezervarea
+                    </button>
+                  )}
+
+                  {confirmDeleteId === r.id ? (
+                    <div className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 bg-rose-50 px-2 py-0.5">
+                      <span className="text-[11px] font-semibold text-rose-700">
+                        Ștergi definitiv?
+                      </span>
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => handleDelete(r.id)}
+                        className="rounded bg-rose-600 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-rose-700 disabled:opacity-50"
+                      >
+                        Da, șterge
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => setConfirmDeleteId(null)}
+                        className="rounded px-1.5 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-white"
+                      >
+                        Nu
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() => setConfirmDeleteId(r.id)}
+                      className="inline-flex items-center gap-1 text-rose-600 hover:bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1 text-xs font-medium transition disabled:opacity-50"
+                      title="Șterge definitiv rezervarea"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      Șterge
                     </button>
                   )}
                 </div>

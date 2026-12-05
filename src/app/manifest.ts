@@ -15,15 +15,16 @@ export default function manifest(): MetadataRoute.Manifest {
     categories: ['food', 'restaurant'],
     icons: [
       {
-        src: '/images/pescobar-logo-transparent.png',
-        sizes: '512x512',
+        src: '/icon-192.png',
+        sizes: '192x192',
         type: 'image/png',
         purpose: 'any',
       },
       {
-        src: '/images/pescobar-logo-vector.svg',
-        sizes: 'any',
-        type: 'image/svg+xml',
+        src: '/icon-512.png',
+        sizes: '512x512',
+        type: 'image/png',
+        purpose: 'any',
       },
     ],
   };

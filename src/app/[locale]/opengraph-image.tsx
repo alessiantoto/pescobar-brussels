@@ -132,7 +132,15 @@ export default async function Image({
             color: '#D5DFEE',
           }}
         >
-          <span>Business Lunch (12:00–15:00) • Plateaux jusqu’à 5 kg</span>
+          <span>
+            {locale === 'nl'
+              ? 'Business Lunch (12:00–15:00) • Zeevruchtenschotels tot 5 kg'
+              : locale === 'en'
+              ? 'Business Lunch (12:00–15:00) • Sharing platters up to 5 kg'
+              : locale === 'ro'
+              ? 'Business Lunch (12:00–15:00) • Platouri până la 5 kg'
+              : 'Business Lunch (12:00–15:00) • Plateaux jusqu’à 5 kg'}
+          </span>
           <span style={{ color: '#C9B05F', fontWeight: 800 }}>
             pescobarseafoodbrussels.be
           </span>
